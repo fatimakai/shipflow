@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { CircleCheck, CircleX, LoaderCircle } from "lucide-react"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
@@ -14,9 +14,10 @@ import { clearActiveOrganizationData } from "../organization-session"
 export function AcceptInvitationPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const hasStarted = useRef(false)
-  const token = searchParams.get("token") ?? ""
+  // Capture the token once so it can be removed from the URL without losing it.
+  const [token] = useState(() => searchParams.get("token") ?? "")
   const tokenIsValid = token.length >= 32 && token.length <= 256
   const acceptance = useMutation({
     mutationFn: () => organizationApi.acceptInvitation({ token }),
@@ -25,6 +26,16 @@ export function AcceptInvitationPage() {
       await queryClient.invalidateQueries({ queryKey: organizationKeys.list })
     },
   })
+
+  useEffect(() => {
+    // Replace the history entry so the single-use token does not linger in the
+    // address bar or browser history.
+    if (searchParams.has("token")) {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.delete("token")
+      setSearchParams(nextParams, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   useEffect(() => {
     if (tokenIsValid && !hasStarted.current) {
