@@ -4,6 +4,8 @@ import {
   OnApplicationBootstrap,
   OnModuleDestroy,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { EnvironmentVariables } from '../config/env.validation';
 import { PrismaService } from '../database/prisma.service';
 import { FileMalwareStatus, FileStatus } from '../generated/prisma/enums';
 import {
@@ -36,9 +38,17 @@ export class FileMaintenanceService
     private readonly prisma: PrismaService,
     @InjectFileStorage() private readonly storage: ObjectStorageProvider,
     @InjectMalwareScanner() private readonly malwareScanner: MalwareScanner,
+    private readonly config: ConfigService<EnvironmentVariables, true>,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
+    // The public demo blocks every file API, so there is nothing to maintain.
+    // Polling the database every minute would also keep scale-to-zero
+    // PostgreSQL compute awake for as long as the host is awake.
+    if (this.config.getOrThrow('DEPLOYMENT_PROFILE') === 'public-demo') {
+      return;
+    }
+
     await this.maintain();
     this.maintenanceTimer = setInterval(
       () => void this.maintain(),
