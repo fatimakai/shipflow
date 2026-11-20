@@ -1,7 +1,8 @@
 # ShipFlow Frontend
 
 React frontend for the ShipFlow SaaS application. It consumes the versioned
-ShipFlow REST API from the separate `shipflow-backend` repository.
+ShipFlow REST API from the sibling [`backend/`](../backend) package in this
+monorepo.
 
 ## Requirements
 
@@ -85,4 +86,4 @@ See [ADR 0001](docs/adr/0001-frontend-foundation.md) for the foundation and
 [ADR 0002](docs/adr/0002-frontend-authentication.md) for authentication, and
 [ADR 0004](docs/adr/0004-two-factor-experience.md) for the two-factor client
 flow. The authoritative product plan is
-`shipflow-backend/docs/roadmaps/project-roadmap.md`.
+[`backend/docs/roadmaps/project-roadmap.md`](../backend/docs/roadmaps/project-roadmap.md).

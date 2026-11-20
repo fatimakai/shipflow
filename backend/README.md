@@ -466,6 +466,7 @@ pnpm start:prod
 
 ## Repository Model
 
-ShipFlow uses a polyrepo architecture. The frontend and backend are deployed
-independently, and this API's Swagger/OpenAPI document is the initial contract
-between them.
+ShipFlow is a monorepo: this `backend/` package and the sibling `frontend/`
+package live in one repository, each with its own toolchain and lockfile (pnpm
+here, npm in `frontend/`). They are still deployed independently, and this API's
+Swagger/OpenAPI document is the contract between them.
