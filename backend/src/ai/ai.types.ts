@@ -43,8 +43,8 @@ export interface AiJsonResult {
  * test) never touches a real SDK or network.
  */
 export interface AiProvider {
-  streamText(request: AiStreamRequest): AsyncIterable<AiStreamEvent>;
-  generateJson(request: AiJsonRequest): Promise<AiJsonResult>;
+  streamText: (request: AiStreamRequest) => AsyncIterable<AiStreamEvent>;
+  generateJson: (request: AiJsonRequest) => Promise<AiJsonResult>;
 }
 
 /** A provider failure whose message is safe to log (it carries no content). */

@@ -10,9 +10,14 @@ export interface SseMessage {
  * split across network chunks and both LF and CRLF line endings.
  */
 export async function* readSseMessages(
-  body: ReadableStream<Uint8Array>
+  body: ReadableStream<Uint8Array>,
+  signal?: AbortSignal
 ): AsyncGenerator<SseMessage> {
   const reader = body.getReader()
+  // Ends a pending read as soon as the caller aborts, whatever the transport.
+  const cancel = () => void reader.cancel().catch(() => undefined)
+  if (signal?.aborted) cancel()
+  else signal?.addEventListener("abort", cancel, { once: true })
   const decoder = new TextDecoder()
   let buffer = ""
 
@@ -36,6 +41,7 @@ export async function* readSseMessages(
       }
     }
   } finally {
+    signal?.removeEventListener("abort", cancel)
     // Cancels the network request when the consumer stops early.
     await reader.cancel().catch(() => undefined)
   }

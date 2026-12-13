@@ -25,9 +25,13 @@ export const aiApi = {
       })
     }
 
-    for await (const message of readSseMessages(response.body)) {
+    for await (const message of readSseMessages(response.body, signal)) {
       const event = toChatEvent(message)
       if (event) yield event
+    }
+
+    if (signal.aborted) {
+      throw new DOMException("The request was aborted", "AbortError")
     }
   },
 
