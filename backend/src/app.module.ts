@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AiModule } from './ai/ai.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuditModule } from './audit/audit.module';
@@ -40,6 +41,7 @@ import { OrganizationsModule } from './organizations/organizations.module';
       ],
     }),
     DatabaseModule,
+    AiModule,
     AuditModule,
     BillingModule,
     EmailModule,
