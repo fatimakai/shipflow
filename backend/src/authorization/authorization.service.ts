@@ -29,6 +29,7 @@ export const ROLE_CAPABILITIES: Readonly<
     Capability.FILE_READ,
     Capability.FILE_UPLOAD,
     Capability.FILE_DELETE,
+    Capability.AI_USE,
   ]),
   [MembershipRole.MEMBER]: Object.freeze([
     Capability.ORGANIZATION_READ,
@@ -39,6 +40,7 @@ export const ROLE_CAPABILITIES: Readonly<
     Capability.FILE_READ,
     Capability.FILE_UPLOAD,
     Capability.FILE_DELETE,
+    Capability.AI_USE,
   ]),
   [MembershipRole.VIEWER]: Object.freeze([
     Capability.ORGANIZATION_READ,

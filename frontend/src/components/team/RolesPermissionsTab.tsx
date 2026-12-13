@@ -42,6 +42,7 @@ const permissionRows: Array<{
   { capability: "file:read", label: "View files" },
   { capability: "file:upload", label: "Upload files" },
   { capability: "file:delete", label: "Delete files" },
+  { capability: "ai:use", label: "Use the AI assistant" },
 ]
 
 export function RolesPermissionsTab({
