@@ -2,6 +2,8 @@ export const AUDIT_RETENTION_DAYS = 365;
 export const AUDIT_RETENTION_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 export const AuditEvent = {
+  AI_ACTIVITY_SUMMARY: 'ai.activity_summary',
+  AI_CHAT: 'ai.chat',
   AUTH_EMAIL_VERIFICATION_COMPLETED: 'auth.email_verification.completed',
   AUTH_EMAIL_VERIFICATION_REQUESTED: 'auth.email_verification.requested',
   AUTH_LOGIN: 'auth.login',

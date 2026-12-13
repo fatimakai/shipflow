@@ -10,7 +10,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import type { EnvironmentVariables } from '../config/env.validation';
 import { PrismaService } from '../database/prisma.service';
-import { AiMessageRole, AiMessageStatus } from '../generated/prisma/enums';
+import {
+  AiMessageRole,
+  AiMessageStatus,
+  AiUsageFeature,
+} from '../generated/prisma/enums';
 import {
   AI_CHAT_INSTRUCTIONS,
   AI_CONVERSATION_TITLE_MAX_CHARS,
@@ -18,6 +22,7 @@ import {
   AI_PROVIDER,
 } from './ai.constants';
 import { requireAiProvider } from './ai.providers';
+import { AiUsageService } from './ai-usage.service';
 import { AiChatRequestDto } from './dto/chat-request.dto';
 import {
   AiProviderError,
@@ -39,6 +44,7 @@ export class AiChatService {
   constructor(
     @Inject(AI_PROVIDER) private readonly provider: AiProvider | null,
     private readonly prisma: PrismaService,
+    private readonly usageService: AiUsageService,
     private readonly config: ConfigService<EnvironmentVariables, true>,
   ) {}
 
@@ -60,6 +66,8 @@ export class AiChatService {
         `Message must be at most ${maxInputChars} characters`,
       );
     }
+
+    await this.usageService.assertWithinBudget(organizationId);
 
     const conversation = dto.conversationId
       ? await this.findConversation(organizationId, userId, dto.conversationId)
@@ -85,6 +93,8 @@ export class AiChatService {
       conversationId: conversation.id,
       events: this.stream(
         provider,
+        organizationId,
+        userId,
         conversation.id,
         history,
         dto.message,
@@ -122,6 +132,8 @@ export class AiChatService {
 
   private async *stream(
     provider: AiProvider,
+    organizationId: string,
+    userId: string,
     conversationId: string,
     history: AiInputMessage[],
     message: string,
@@ -136,10 +148,11 @@ export class AiChatService {
     let truncated = false;
     let completed = false;
     let failure: unknown;
+    const model = this.config.getOrThrow<string>('OPENAI_MODEL');
 
     try {
       for await (const event of provider.streamText({
-        model: this.config.getOrThrow<string>('OPENAI_MODEL'),
+        model,
         instructions: AI_CHAT_INSTRUCTIONS,
         input: [...history, { role: 'user', content: message }],
         maxOutputTokens: this.config.getOrThrow<number>('AI_MAX_OUTPUT_TOKENS'),
@@ -162,6 +175,16 @@ export class AiChatService {
     } finally {
       // Also runs when the consumer stops early (client disconnect).
       await this.saveAssistantMessage(conversationId, text, completed);
+      if (usage) {
+        await this.usageService.record({
+          organizationId,
+          userId,
+          conversationId,
+          feature: AiUsageFeature.CHAT,
+          model,
+          usage,
+        });
+      }
     }
 
     if (failure !== undefined) {

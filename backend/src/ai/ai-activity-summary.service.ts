@@ -8,6 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import type { EnvironmentVariables } from '../config/env.validation';
 import { PrismaService } from '../database/prisma.service';
+import { AiUsageFeature } from '../generated/prisma/enums';
 import {
   parseActivitySummary,
   ACTIVITY_SUMMARY_JSON_SCHEMA,
@@ -20,6 +21,7 @@ import {
   AI_PROVIDER,
 } from './ai.constants';
 import { requireAiProvider } from './ai.providers';
+import { AiUsageService } from './ai-usage.service';
 import { AiProviderError, type AiProvider } from './ai.types';
 import { ActivitySummaryResponseDto } from './dto/activity-summary.dto';
 
@@ -32,11 +34,13 @@ export class AiActivitySummaryService {
   constructor(
     @Inject(AI_PROVIDER) private readonly provider: AiProvider | null,
     private readonly prisma: PrismaService,
+    private readonly usageService: AiUsageService,
     private readonly config: ConfigService<EnvironmentVariables, true>,
   ) {}
 
   async summarize(
     organizationId: string,
+    userId: string,
     requestedDays: number | undefined,
     clientSignal: AbortSignal,
   ): Promise<ActivitySummaryResponseDto> {
@@ -73,6 +77,8 @@ export class AiActivitySummaryService {
       };
     }
 
+    await this.usageService.assertWithinBudget(organizationId);
+
     const table = groups
       .map(
         (group) =>
@@ -84,10 +90,11 @@ export class AiActivitySummaryService {
       this.config.getOrThrow<number>('AI_REQUEST_TIMEOUT_MS'),
     );
 
+    const model = this.config.getOrThrow<string>('OPENAI_MODEL');
     let result;
     try {
       result = await provider.generateJson({
-        model: this.config.getOrThrow<string>('OPENAI_MODEL'),
+        model,
         instructions: ACTIVITY_SUMMARY_INSTRUCTIONS,
         input: [
           {
@@ -113,6 +120,17 @@ export class AiActivitySummaryService {
       throw timeoutSignal.aborted
         ? new GatewayTimeoutException('The AI provider timed out')
         : new BadGatewayException('The AI provider request failed');
+    }
+
+    // Tokens were spent even if the output turns out to be unusable.
+    if (result.usage) {
+      await this.usageService.record({
+        organizationId,
+        userId,
+        feature: AiUsageFeature.ACTIVITY_SUMMARY,
+        model,
+        usage: result.usage,
+      });
     }
 
     const content = result.truncated ? null : parseActivitySummary(result.text);

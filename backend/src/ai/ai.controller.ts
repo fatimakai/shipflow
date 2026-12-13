@@ -16,6 +16,8 @@ import {
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
+import { Audit } from '../audit/audit-event.decorator';
+import { AuditEvent } from '../audit/audit.constants';
 import { AccessTokenGuard } from '../auth/access-token.guard';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -53,6 +55,10 @@ export class AiController {
   ) {}
 
   @Post('chat')
+  @Audit({
+    eventType: AuditEvent.AI_CHAT,
+    organization: { source: 'param', key: 'organizationId' },
+  })
   @HttpCode(HttpStatus.OK)
   // The handler enforces AI_REQUEST_TIMEOUT_MS itself; the global limit would
   // cut a healthy stream short.
@@ -116,6 +122,10 @@ export class AiController {
   }
 
   @Post('activity-summary')
+  @Audit({
+    eventType: AuditEvent.AI_ACTIVITY_SUMMARY,
+    organization: { source: 'param', key: 'organizationId' },
+  })
   @HttpCode(HttpStatus.OK)
   @SkipRequestTimeout()
   @Throttle({
@@ -132,6 +142,7 @@ export class AiController {
   @ApiOkResponse({ type: ActivitySummaryResponseDto })
   async summariseActivity(
     @CurrentOrganizationContext() context: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
     @Body() dto: ActivitySummaryRequestDto,
     @Res({ passthrough: true }) response: Response,
   ): Promise<ActivitySummaryResponseDto> {
@@ -142,6 +153,7 @@ export class AiController {
 
     return this.summaries.summarize(
       context.organization.id,
+      user.id,
       dto.days,
       abort.signal,
     );
