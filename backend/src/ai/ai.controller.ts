@@ -28,8 +28,13 @@ import type { OrganizationContext } from '../authorization/organization-context.
 import { API_VERSION } from '../common/http/api.constants';
 import { ApiStandardErrors } from '../common/http/decorators/api-standard-errors.decorator';
 import { SkipRequestTimeout } from '../common/http/skip-request-timeout.decorator';
+import { AiActivitySummaryService } from './ai-activity-summary.service';
 import { AiChatService } from './ai-chat.service';
 import { AI_CHAT_RATE_LIMIT } from './ai.constants';
+import {
+  ActivitySummaryRequestDto,
+  ActivitySummaryResponseDto,
+} from './dto/activity-summary.dto';
 import { AiChatRequestDto } from './dto/chat-request.dto';
 import { SseWriter } from './sse-writer';
 
@@ -42,7 +47,10 @@ import { SseWriter } from './sse-writer';
   version: API_VERSION,
 })
 export class AiController {
-  constructor(private readonly chat: AiChatService) {}
+  constructor(
+    private readonly chat: AiChatService,
+    private readonly summaries: AiActivitySummaryService,
+  ) {}
 
   @Post('chat')
   @HttpCode(HttpStatus.OK)
@@ -105,5 +113,37 @@ export class AiController {
     }
 
     sse.end();
+  }
+
+  @Post('activity-summary')
+  @HttpCode(HttpStatus.OK)
+  @SkipRequestTimeout()
+  @Throttle({
+    default: { limit: AI_CHAT_RATE_LIMIT.limit, ttl: AI_CHAT_RATE_LIMIT.ttlMs },
+  })
+  @RequireOrganizationCapabilities(Capability.AI_USE)
+  @ApiOperation({
+    summary: 'Summarise recent workspace activity as validated JSON',
+    description:
+      'Aggregates the organization audit log and asks the model for a ' +
+      'structured summary. The model output is validated against a schema ' +
+      'before it is returned; invalid output yields 502.',
+  })
+  @ApiOkResponse({ type: ActivitySummaryResponseDto })
+  async summariseActivity(
+    @CurrentOrganizationContext() context: OrganizationContext,
+    @Body() dto: ActivitySummaryRequestDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ActivitySummaryResponseDto> {
+    const abort = new AbortController();
+    response.on('close', () => {
+      if (!response.writableFinished) abort.abort();
+    });
+
+    return this.summaries.summarize(
+      context.organization.id,
+      dto.days,
+      abort.signal,
+    );
   }
 }
