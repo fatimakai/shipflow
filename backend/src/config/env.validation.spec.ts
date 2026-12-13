@@ -340,13 +340,13 @@ describe('environmentValidationSchema', () => {
   });
 
   it('defaults the AI settings and leaves the provider key unset', () => {
-    const { error, value } = environmentValidationSchema.validate({
+    const result = environmentValidationSchema.validate({
       DATABASE_URL: databaseUrl,
       OPENAI_API_KEY: '',
     });
-    const env = value as EnvironmentVariables;
+    const env = result.value as EnvironmentVariables;
 
-    expect(error).toBeUndefined();
+    expect(result.error).toBeUndefined();
     expect(env.OPENAI_API_KEY).toBeUndefined();
     expect(env).toMatchObject({
       AI_REQUEST_TIMEOUT_MS: 60000,
