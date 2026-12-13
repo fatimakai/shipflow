@@ -36,6 +36,11 @@ and OAuth-state cookies on the Pages host while preserving the backend's cookie
 request checks. The Render API remains the authorization boundary; the Function
 does not authenticate requests or grant access on its behalf.
 
+The AI assistant is not blocked by this profile. It stays off (`503`) until
+`OPENAI_API_KEY` is set as a Render secret; once set, spend is limited only by
+the per-organization daily token budget and route rate limits described in
+[ADR 0016](../backend/docs/adr/0016-ai-assistant-phase-1.md).
+
 Do not use this profile for a customer deployment. Switch back to `standard`,
 configure Resend and a verified domain, and provision private R2 plus ClamAV.
 
