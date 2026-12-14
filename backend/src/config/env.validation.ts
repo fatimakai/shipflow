@@ -116,6 +116,12 @@ export interface EnvironmentVariables {
   S3_BUCKET?: string;
   S3_ENDPOINT?: string;
   S3_FORCE_PATH_STYLE: boolean;
+  OPENAI_API_KEY?: string;
+  OPENAI_MODEL: string;
+  AI_REQUEST_TIMEOUT_MS: number;
+  AI_MAX_OUTPUT_TOKENS: number;
+  AI_MAX_INPUT_CHARS: number;
+  AI_DAILY_TOKEN_LIMIT_PER_ORG: number;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   GOOGLE_CALLBACK_URL: string;
@@ -482,6 +488,22 @@ export const environmentValidationSchema = Joi.object({
       otherwise: Joi.optional(),
     }),
   S3_FORCE_PATH_STYLE: Joi.boolean().default(false),
+
+  // AI assistant. An empty key leaves the AI endpoints answering 503.
+  OPENAI_API_KEY: Joi.string().trim().empty('').optional(),
+  OPENAI_MODEL: Joi.string().trim().min(1).max(100).default('gpt-5.4-mini'),
+  AI_REQUEST_TIMEOUT_MS: Joi.number()
+    .integer()
+    .min(1000)
+    .max(300000)
+    .default(60000),
+  AI_MAX_OUTPUT_TOKENS: Joi.number().integer().min(16).max(8192).default(1024),
+  AI_MAX_INPUT_CHARS: Joi.number().integer().min(100).max(20000).default(4000),
+  AI_DAILY_TOKEN_LIMIT_PER_ORG: Joi.number()
+    .integer()
+    .min(1000)
+    .max(100000000)
+    .default(100000),
 
   GOOGLE_CLIENT_ID: Joi.string().trim().empty('').when('DEPLOYMENT_PROFILE', {
     is: 'public-demo',

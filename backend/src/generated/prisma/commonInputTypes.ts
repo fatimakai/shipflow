@@ -579,6 +579,57 @@ export type EnumFileMalwareStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumFileMalwareStatusFilter<$PrismaModel>
 }
 
+export type EnumAiMessageRoleFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageRole | Prisma.EnumAiMessageRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel> | $Enums.AiMessageRole
+}
+
+export type EnumAiMessageStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageStatus | Prisma.EnumAiMessageStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageStatus[] | Prisma.ListEnumAiMessageStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageStatus[] | Prisma.ListEnumAiMessageStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageStatusFilter<$PrismaModel> | $Enums.AiMessageStatus
+}
+
+export type EnumAiMessageRoleWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageRole | Prisma.EnumAiMessageRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageRoleWithAggregatesFilter<$PrismaModel> | $Enums.AiMessageRole
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel>
+}
+
+export type EnumAiMessageStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageStatus | Prisma.EnumAiMessageStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageStatus[] | Prisma.ListEnumAiMessageStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageStatus[] | Prisma.ListEnumAiMessageStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageStatusWithAggregatesFilter<$PrismaModel> | $Enums.AiMessageStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiMessageStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiMessageStatusFilter<$PrismaModel>
+}
+
+export type EnumAiUsageFeatureFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiUsageFeature | Prisma.EnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel> | $Enums.AiUsageFeature
+}
+
+export type EnumAiUsageFeatureWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiUsageFeature | Prisma.EnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiUsageFeatureWithAggregatesFilter<$PrismaModel> | $Enums.AiUsageFeature
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel>
+}
+
 export type EnumAuditActorTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.AuditActorType | Prisma.EnumAuditActorTypeFieldRefInput<$PrismaModel>
   in?: $Enums.AuditActorType[] | Prisma.ListEnumAuditActorTypeFieldRefInput<$PrismaModel>
@@ -1186,6 +1237,57 @@ export type NestedEnumFileMalwareStatusWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumFileMalwareStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumFileMalwareStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumAiMessageRoleFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageRole | Prisma.EnumAiMessageRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel> | $Enums.AiMessageRole
+}
+
+export type NestedEnumAiMessageStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageStatus | Prisma.EnumAiMessageStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageStatus[] | Prisma.ListEnumAiMessageStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageStatus[] | Prisma.ListEnumAiMessageStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageStatusFilter<$PrismaModel> | $Enums.AiMessageStatus
+}
+
+export type NestedEnumAiMessageRoleWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageRole | Prisma.EnumAiMessageRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageRoleWithAggregatesFilter<$PrismaModel> | $Enums.AiMessageRole
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel>
+}
+
+export type NestedEnumAiMessageStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageStatus | Prisma.EnumAiMessageStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageStatus[] | Prisma.ListEnumAiMessageStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageStatus[] | Prisma.ListEnumAiMessageStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageStatusWithAggregatesFilter<$PrismaModel> | $Enums.AiMessageStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiMessageStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiMessageStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumAiUsageFeatureFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiUsageFeature | Prisma.EnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel> | $Enums.AiUsageFeature
+}
+
+export type NestedEnumAiUsageFeatureWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiUsageFeature | Prisma.EnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiUsageFeatureWithAggregatesFilter<$PrismaModel> | $Enums.AiUsageFeature
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel>
 }
 
 export type NestedEnumAuditActorTypeFilter<$PrismaModel = never> = {

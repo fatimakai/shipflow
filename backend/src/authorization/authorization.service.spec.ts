@@ -25,6 +25,7 @@ const expectedCapabilities: Record<MembershipRole, ReadonlySet<Capability>> = {
     Capability.FILE_READ,
     Capability.FILE_UPLOAD,
     Capability.FILE_DELETE,
+    Capability.AI_USE,
   ]),
   [MembershipRole.MEMBER]: new Set([
     Capability.ORGANIZATION_READ,
@@ -35,6 +36,7 @@ const expectedCapabilities: Record<MembershipRole, ReadonlySet<Capability>> = {
     Capability.FILE_READ,
     Capability.FILE_UPLOAD,
     Capability.FILE_DELETE,
+    Capability.AI_USE,
   ]),
   [MembershipRole.VIEWER]: new Set([
     Capability.ORGANIZATION_READ,

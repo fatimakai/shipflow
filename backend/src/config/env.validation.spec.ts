@@ -338,4 +338,35 @@ describe('environmentValidationSchema', () => {
     expect(error?.message).toContain('FILE_STORAGE_PROVIDER');
     expect(error?.message).toContain('FILE_MALWARE_SCAN_ENABLED');
   });
+
+  it('defaults the AI settings and leaves the provider key unset', () => {
+    const result = environmentValidationSchema.validate({
+      DATABASE_URL: databaseUrl,
+      OPENAI_API_KEY: '',
+    });
+    const env = result.value as EnvironmentVariables;
+
+    expect(result.error).toBeUndefined();
+    expect(env.OPENAI_API_KEY).toBeUndefined();
+    expect(env).toMatchObject({
+      AI_REQUEST_TIMEOUT_MS: 60000,
+      AI_MAX_OUTPUT_TOKENS: 1024,
+      AI_MAX_INPUT_CHARS: 4000,
+      AI_DAILY_TOKEN_LIMIT_PER_ORG: 100000,
+    });
+  });
+
+  it('rejects out-of-range AI limits', () => {
+    const { error } = environmentValidationSchema.validate(
+      {
+        DATABASE_URL: databaseUrl,
+        AI_MAX_OUTPUT_TOKENS: 100000,
+        AI_REQUEST_TIMEOUT_MS: 10,
+      },
+      { abortEarly: false },
+    );
+
+    expect(error?.message).toContain('AI_MAX_OUTPUT_TOKENS');
+    expect(error?.message).toContain('AI_REQUEST_TIMEOUT_MS');
+  });
 });

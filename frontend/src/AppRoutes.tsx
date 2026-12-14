@@ -38,6 +38,11 @@ const Files = lazy(() =>
     default: module.Files,
   }))
 )
+const Assistant = lazy(() =>
+  import("./pages/ai/Assistant").then((module) => ({
+    default: module.Assistant,
+  }))
+)
 const OrganizationSettings = lazy(() =>
   import("./pages/settings/Organization").then((module) => ({
     default: module.OrganizationSettings,
@@ -167,6 +172,11 @@ export function AppRoutes() {
                   )
                 }
               />
+            </Route>
+            <Route
+              element={<OrganizationCapabilityRoute capability="ai:use" />}
+            >
+              <Route path="/ai" element={<Assistant />} />
             </Route>
             <Route
               element={

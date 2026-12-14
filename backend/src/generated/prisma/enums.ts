@@ -169,6 +169,30 @@ export const FileStorageProvider = {
 export type FileStorageProvider = (typeof FileStorageProvider)[keyof typeof FileStorageProvider]
 
 
+export const AiMessageRole = {
+  USER: 'USER',
+  ASSISTANT: 'ASSISTANT'
+} as const
+
+export type AiMessageRole = (typeof AiMessageRole)[keyof typeof AiMessageRole]
+
+
+export const AiMessageStatus = {
+  COMPLETE: 'COMPLETE',
+  INCOMPLETE: 'INCOMPLETE'
+} as const
+
+export type AiMessageStatus = (typeof AiMessageStatus)[keyof typeof AiMessageStatus]
+
+
+export const AiUsageFeature = {
+  CHAT: 'CHAT',
+  ACTIVITY_SUMMARY: 'ACTIVITY_SUMMARY'
+} as const
+
+export type AiUsageFeature = (typeof AiUsageFeature)[keyof typeof AiUsageFeature]
+
+
 export const AuditActorType = {
   ANONYMOUS: 'ANONYMOUS',
   USER: 'USER',

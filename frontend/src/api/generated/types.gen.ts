@@ -313,7 +313,7 @@ export type OrganizationResponseDto = {
     owner: OrganizationUserResponseDto;
     membershipId: string;
     currentUserRole: 'OWNER' | 'ADMIN' | 'MEMBER' | 'VIEWER';
-    currentUserCapabilities: Array<'organization:read' | 'organization:update' | 'organization:delete' | 'organization:leave' | 'membership:read' | 'membership:change-role' | 'membership:remove' | 'invitation:read' | 'invitation:create' | 'invitation:resend' | 'invitation:revoke' | 'ownership:transfer' | 'billing:read' | 'billing:manage' | 'notification:read' | 'notification:manage' | 'file:read' | 'file:upload' | 'file:delete'>;
+    currentUserCapabilities: Array<'organization:read' | 'organization:update' | 'organization:delete' | 'organization:leave' | 'membership:read' | 'membership:change-role' | 'membership:remove' | 'invitation:read' | 'invitation:create' | 'invitation:resend' | 'invitation:revoke' | 'ownership:transfer' | 'billing:read' | 'billing:manage' | 'notification:read' | 'notification:manage' | 'file:read' | 'file:upload' | 'file:delete' | 'ai:use'>;
     memberCount: number;
     createdAt: string;
     updatedAt: string;
