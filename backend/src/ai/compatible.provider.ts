@@ -1,5 +1,9 @@
-import OpenAI from 'openai';
-import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
+import OpenAI, { type APIError } from 'openai';
+import type {
+  ChatCompletionChunk,
+  ChatCompletionMessageParam,
+} from 'openai/resources/chat/completions';
+import type { Stream } from 'openai/streaming';
 import {
   AiProviderError,
   type AiJsonRequest,
@@ -23,19 +27,50 @@ function usageOf(usage: ChatUsage | null | undefined): AiTokenUsage | null {
   return inputTokens + outputTokens > 0 ? { inputTokens, outputTokens } : null;
 }
 
+const SAFE_LABEL = /^[A-Za-z0-9_.-]{1,40}$/;
+
+/**
+ * A short label such as `UNAVAILABLE` or `invalid_api_key` from the error body.
+ * Only values that look like labels are kept, so a message that echoes part of
+ * the request or a key can never be passed on.
+ */
+function providerCodeOf(
+  error: Pick<APIError, 'error' | 'code' | 'type'>,
+): string | undefined {
+  // The SDK keeps the `error` member of the JSON body here. A body that is a
+  // bare array is dropped by the SDK, in which case there is no label.
+  const body: unknown = error.error;
+  const candidates: unknown[] = [
+    typeof body === 'object' && body !== null
+      ? (body as { status?: unknown }).status
+      : undefined,
+    error.code,
+    error.type,
+  ];
+  for (const candidate of candidates) {
+    const label = typeof candidate === 'number' ? String(candidate) : candidate;
+    if (typeof label === 'string' && SAFE_LABEL.test(label)) return label;
+  }
+  return undefined;
+}
+
 function toProviderError(error: unknown): AiProviderError {
   if (error instanceof AiProviderError) return error;
-  const status =
-    error instanceof OpenAI.APIError && typeof error.status === 'number'
-      ? error.status
-      : undefined;
+  if (error instanceof OpenAI.APIError) {
+    return new AiProviderError(
+      // The SDK's error classes all report the name "Error"; the class name
+      // (InternalServerError, APIConnectionError, ...) is the useful part.
+      error.constructor.name,
+      typeof error.status === 'number' ? error.status : undefined,
+      providerCodeOf(error),
+    );
+  }
   return new AiProviderError(
-    error instanceof Error ? error.name : 'Unknown provider error',
-    status,
+    error instanceof Error ? error.constructor.name : 'Unknown provider error',
   );
 }
 
-type JsonMode = 'json_schema' | 'json_object' | 'prompt';
+export type JsonMode = 'json_schema' | 'json_object' | 'prompt';
 const JSON_MODES: readonly JsonMode[] = [
   'json_schema',
   'json_object',
@@ -49,6 +84,11 @@ function isUnsupportedFormat(error: AiProviderError): boolean {
     error.providerStatus === 404 ||
     error.providerStatus === 422
   );
+}
+
+/** A 400/422 on a streaming request that carried `stream_options`. */
+function isStreamOptionsRejection(error: AiProviderError): boolean {
+  return error.providerStatus === 400 || error.providerStatus === 422;
 }
 
 /** Models without a JSON mode often wrap the object in a markdown fence. */
@@ -72,23 +112,57 @@ function toMessages(
  */
 export class CompatibleProvider implements AiProvider {
   private jsonModeIndex = 0;
+  private streamOptionsSupported = true;
 
   constructor(private readonly client: OpenAI) {}
 
-  async *streamText(request: AiStreamRequest): AsyncGenerator<AiStreamEvent> {
-    try {
-      const stream = await this.client.chat.completions.create(
+  /** What this server has been found to accept; read by `ai:smoke`. */
+  get capabilities(): {
+    jsonMode: JsonMode;
+    streamUsageOption: 'sent' | 'rejected';
+  } {
+    return {
+      jsonMode: JSON_MODES[this.jsonModeIndex],
+      streamUsageOption: this.streamOptionsSupported ? 'sent' : 'rejected',
+    };
+  }
+
+  /**
+   * Opens the stream asking for usage. A server that rejects `stream_options`
+   * with 400/422 gets one retry without it, and later calls skip the option.
+   * That server then reports no usage, so the caller falls back to estimating.
+   */
+  private async openStream(
+    request: AiStreamRequest,
+  ): Promise<Stream<ChatCompletionChunk>> {
+    const open = (includeUsage: boolean) =>
+      this.client.chat.completions.create(
         {
           model: request.model,
           messages: toMessages(request, request.instructions),
           max_tokens: request.maxOutputTokens,
           stream: true,
-          // Usage arrives in a final chunk after the last choice. Servers that
-          // ignore the option simply never send it, which is handled below.
-          stream_options: { include_usage: true },
+          ...(includeUsage && { stream_options: { include_usage: true } }),
         },
         { signal: request.signal },
       );
+
+    if (!this.streamOptionsSupported) return open(false);
+
+    try {
+      return await open(true);
+    } catch (error) {
+      const failure = toProviderError(error);
+      if (!isStreamOptionsRejection(failure)) throw failure;
+      const stream = await open(false);
+      this.streamOptionsSupported = false;
+      return stream;
+    }
+  }
+
+  async *streamText(request: AiStreamRequest): AsyncGenerator<AiStreamEvent> {
+    try {
+      const stream = await this.openStream(request);
 
       let finishReason: string | null = null;
       let usage: AiTokenUsage | null = null;

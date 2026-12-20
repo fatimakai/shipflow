@@ -52,6 +52,8 @@ export class AiProviderError extends Error {
   constructor(
     message: string,
     readonly providerStatus?: number,
+    /** Short machine label from the provider's error body, e.g. UNAVAILABLE. */
+    readonly providerCode?: string,
   ) {
     super(message);
     this.name = 'AiProviderError';

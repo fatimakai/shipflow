@@ -145,6 +145,80 @@ describe('CompatibleProvider streaming', () => {
   });
 });
 
+describe('CompatibleProvider stream_options fallback', () => {
+  function rejection(status: number): Error {
+    return OpenAI.APIError.generate(
+      status,
+      { error: 'rejected' },
+      'rejected',
+      new Headers(),
+    );
+  }
+
+  function hasStreamOptions(create: jest.Mock, call: number): boolean {
+    const body = (create.mock.calls[call] as [Record<string, unknown>])[0];
+    return 'stream_options' in body;
+  }
+
+  it.each([400, 422])(
+    'retries once without stream_options after a %s and remembers it',
+    async (status) => {
+      const create = jest
+        .fn()
+        .mockRejectedValueOnce(rejection(status))
+        .mockImplementation(() =>
+          Promise.resolve(chunksOf([delta('Hi'), finish('stop')])),
+        );
+      const provider = providerWith(create);
+
+      const first = await collect(provider.streamText(streamRequest));
+      const second = await collect(provider.streamText(streamRequest));
+
+      expect(first.at(-1)).toEqual({
+        type: 'completed',
+        usage: null,
+        truncated: false,
+      });
+      expect(second.at(-1)).toMatchObject({ type: 'completed', usage: null });
+      // Rejected with the option, retried without, then no option at all.
+      expect(create).toHaveBeenCalledTimes(3);
+      expect([0, 1, 2].map((call) => hasStreamOptions(create, call))).toEqual([
+        true,
+        false,
+        false,
+      ]);
+    },
+  );
+
+  it('does not retry on other failures', async () => {
+    const create = jest.fn().mockRejectedValue(rejection(429));
+
+    await expect(
+      collect(providerWith(create).streamText(streamRequest)),
+    ).rejects.toMatchObject({ providerStatus: 429 });
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps asking for usage when the retry fails too', async () => {
+    const create = jest
+      .fn()
+      .mockRejectedValueOnce(rejection(400))
+      .mockRejectedValueOnce(rejection(400))
+      .mockImplementation(() =>
+        Promise.resolve(chunksOf([delta('Hi'), finish('stop')])),
+      );
+    const provider = providerWith(create);
+
+    await expect(
+      collect(provider.streamText(streamRequest)),
+    ).rejects.toMatchObject({ providerStatus: 400 });
+    await collect(provider.streamText(streamRequest));
+
+    // The option was not blamed for a failure that happened without it.
+    expect(hasStreamOptions(create, 2)).toBe(true);
+  });
+});
+
 interface SentBody {
   response_format?: { type: string };
   messages: { content: string }[];
@@ -234,5 +308,53 @@ describe('CompatibleProvider structured output', () => {
     const result = await providerWith(create).generateJson(jsonRequest);
 
     expect(result).toEqual({ text: '{"a"', usage: null, truncated: true });
+  });
+});
+
+describe('CompatibleProvider error reporting', () => {
+  async function failure(error: Error): Promise<AiProviderError> {
+    const create = jest.fn().mockRejectedValue(error);
+    return (await collect(providerWith(create).streamText(streamRequest)).catch(
+      (caught: unknown) => caught,
+    )) as AiProviderError;
+  }
+
+  it('reports the SDK error class instead of the generic name "Error"', async () => {
+    const result = await failure(
+      OpenAI.APIError.generate(503, { error: 'x' }, 'x', new Headers()),
+    );
+
+    expect(result.message).toBe('InternalServerError');
+    expect(result.providerStatus).toBe(503);
+  });
+
+  it('keeps the status label from the error body', async () => {
+    const body = {
+      error: { code: 503, message: 'very long text', status: 'UNAVAILABLE' },
+    };
+
+    const result = await failure(
+      OpenAI.APIError.generate(503, body, undefined, new Headers()),
+    );
+
+    expect(result.providerCode).toBe('UNAVAILABLE');
+    expect(result.message).not.toContain('very long text');
+  });
+
+  it('drops error text that does not look like a short label', async () => {
+    const body = {
+      error: {
+        message: 'Incorrect API key provided: sk-abc***xyz',
+        code: 'Incorrect API key provided: sk-abc***xyz',
+        type: 'invalid_request_error',
+      },
+    };
+
+    const result = await failure(
+      OpenAI.APIError.generate(401, body, undefined, new Headers()),
+    );
+
+    expect(result.providerCode).toBe('invalid_request_error');
+    expect(JSON.stringify(result)).not.toContain('sk-abc');
   });
 });
