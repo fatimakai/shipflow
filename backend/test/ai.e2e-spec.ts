@@ -338,6 +338,65 @@ describe('AI assistant (e2e, provider mocked)', () => {
     expect(provider.streamText).not.toHaveBeenCalled();
   });
 
+  it('reports the assistant status to members only', async () => {
+    const statusPath = `/api/v1/organizations/${organizationId}/ai/status`;
+
+    const response = await request(app.getHttpServer())
+      .get(statusPath)
+      .auth(memberToken, { type: 'bearer' })
+      .expect(200);
+    expect(response.body).toEqual({ enabled: true });
+    await request(app.getHttpServer())
+      .get(statusPath)
+      .auth(viewerToken, { type: 'bearer' })
+      .expect(403);
+    await request(app.getHttpServer())
+      .get(statusPath)
+      .auth(outsiderToken, { type: 'bearer' })
+      .expect(404);
+  });
+
+  it('stops every organization once the deployment-wide request cap is reached', async () => {
+    const requestLimit = app
+      .get(ConfigService<EnvironmentVariables, true>)
+      .getOrThrow<number>('AI_GLOBAL_DAILY_REQUEST_LIMIT');
+    const used = await prisma.aiUsage.count({
+      where: { createdAt: { gte: startOfUtcDay() } },
+    });
+    // The rows belong to another organization: the cap must be global.
+    await prisma.aiUsage.createMany({
+      data: Array.from({ length: Math.max(requestLimit - used, 0) }, () => ({
+        organizationId: budgetOrganizationId,
+        userId: owner.id,
+        feature: AiUsageFeature.CHAT,
+        model: 'cap-fill',
+        inputTokens: 0,
+        outputTokens: 0,
+      })),
+    });
+
+    try {
+      const response = await request(app.getHttpServer())
+        .post(chatPath())
+        .auth(ownerToken, { type: 'bearer' })
+        .send({ message: 'Hi' })
+        .expect(429);
+      expect((response.body as { message: string }).message).toContain(
+        'daily request limit',
+      );
+      expect(provider.streamText).not.toHaveBeenCalled();
+    } finally {
+      await prisma.aiUsage.deleteMany({ where: { model: 'cap-fill' } });
+    }
+  });
+
+  function startOfUtcDay(): Date {
+    const now = new Date();
+    return new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+    );
+  }
+
   async function createUser(label: string) {
     return prisma.user.create({
       data: { email: `ai-${label}-${marker}@example.test` },
