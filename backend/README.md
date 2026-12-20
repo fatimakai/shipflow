@@ -419,9 +419,9 @@ protected by the `ai:use` capability (Owner, Admin and Member; not Viewer):
   JSON mode, then a prompt that embeds the schema, and moves down when the server
   rejects a mode with `400`, `404` or `422`; the reply is always validated
   afterwards and invalid output returns `502`.
-- The compatible provider is covered by unit and e2e tests with a fake client
-  only. It has not been run against a real provider, so whether a particular
-  server accepts these options is UNVERIFIED.
+- The automated tests use fake clients only. The compatible provider has been
+  run against one real server (see the Gemini notes below), so whether any other
+  server accepts these options is UNVERIFIED until `pnpm ai:smoke` passes on it.
 - `pnpm ai:smoke` (or `npm run ai:smoke`) builds the app, reads `backend/.env`
   and sends one tiny non-streaming JSON request and one tiny streaming request
   through the configured provider. For each it prints pass or fail, the status,
@@ -432,12 +432,12 @@ protected by the `ai:use` capability (Owner, Admin and Member; not Viewer):
   request, needs no database, and exits non-zero on failure. On success the status shows `2xx` because the SDK
   does not expose it; failures show the real status.
 
-### Gemini notes (from Google's docs, read 2026-12-20)
+### Gemini notes (docs read and one smoke test run on 2026-12-20)
 
 `backend/.env.example` has a commented example for Google's Gemini API
-OpenAI-compatible endpoint. It is **not** claimed to be supported or tested: it
-stays UNVERIFIED until `pnpm ai:smoke` passes against a real key. The pages live
-under `ai.google.dev/gemini-api/docs/...`, which redirect to
+OpenAI-compatible endpoint. Gemini is **not** claimed to be supported: it was
+smoke-tested once, on one model, with one key and network (see below). The docs
+live under `ai.google.dev/gemini-api/docs/...`, which redirect to
 [OpenAI compatibility](https://aistudio.google.com/docs/openai),
 [pricing](https://aistudio.google.com/docs/pricing),
 [models](https://aistudio.google.com/docs/models) and
@@ -455,16 +455,29 @@ Stated in the docs:
 - Rate limits apply per project, not per key, daily quotas reset at midnight
   Pacific time, and the limits "are not guaranteed".
 
-UNVERIFIED (not confirmed in the docs):
+Observed in the smoke test (owner's key, 2026-12-20):
 
-- Which free-tier models support streaming chat completions through this
-  endpoint. The page says streaming is supported without a per-model list.
-- The raw `response_format` shape for JSON-schema output. The docs show only an
-  SDK helper (`beta.chat.completions.parse`), not `type: "json_schema"`.
-- That `stream_options.include_usage` is accepted and returns usage. It appears
-  only in a code example, with no explanation.
+- `gemini-3.5-flash-lite`: `pnpm ai:smoke` passed. The non-streaming JSON request
+  was accepted in strict `json_schema` mode with no fallback, returned JSON that
+  matched the schema, and reported usage (17 in, 6 out; 7.0 s). The streaming
+  request was accepted with `stream_options.include_usage`, completed, and
+  reported usage (12 in, 6 out; 1.5 s). The docs do not show this request shape;
+  the test did.
+- `gemini-3.6-flash` and `gemini-3.8-flash`, although listed as free and stable,
+  did not answer on that network: 503, connection timeouts or no reply within
+  60 to 120 seconds, across several runs. A plain request to them also hung. The
+  cause is unknown.
+- `gemini-2.5-flash` answers `404` ("no longer available to new users").
+- The model list for the key (`GET .../models`) returns IDs prefixed with
+  `models/`.
+
+Still UNVERIFIED:
+
+- Streaming, JSON-schema output and usage for any other Gemini model.
 - The free-tier request and token limits for text models. They are shown only in
   the project's AI Studio dashboard (https://aistudio.google.com/rate-limit).
+- Behaviour beyond two tiny requests: the real activity summary, long chats and
+  sustained use were not exercised through the app.
 
 **Data use:** free-tier prompts and replies may be used by Google to improve its
 products, so no real customer data should go through a free-tier key.

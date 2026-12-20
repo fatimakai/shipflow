@@ -80,9 +80,9 @@ Gemini free tier"); the text below is updated where it changed.
   cap counts only this deployment's recorded calls, and a provider that runs out
   of quota fails requests with `502` regardless of the cap.
 - Estimates can be wrong by a wide margin for non-English text or code.
-- The compatible provider is tested with fake clients only. Real servers differ
-  in which options they accept, so a given provider is UNVERIFIED until run
-  against it.
+- Automated tests use fake clients only; one real server (Gemini, see the next
+  amendment) was smoke-tested by hand. Real servers differ in which options they
+  accept, so any other provider is UNVERIFIED until `ai:smoke` passes on it.
 - A global cap on recorded calls is approximate: calls that fail or are
   cancelled before producing output are not counted.
 
@@ -100,22 +100,36 @@ none shows a last-updated date.
   "Free of charge" on the free tier and stable on the models page; free-tier
   content is used to improve Google's products; limits are per project, reset at
   midnight Pacific time and are not guaranteed.
-- UNVERIFIED: which free models stream through the compatible endpoint; the raw
-  `response_format` shape for JSON-schema output (only an SDK helper is shown);
-  whether `stream_options.include_usage` is accepted and returns usage (only a
-  code example mentions it); and the free-tier request and token limits for text
-  models (shown only in the user's AI Studio dashboard).
 - Part of the pricing page was only available as a summary, so free-tier models
-  other than the ones named above are not relied on.
+  other than the ones named above were not relied on.
+
+Observed by running `pnpm ai:smoke` with the owner's key on 2026-12-20:
+
+- `gemini-3.5-flash-lite` passed both checks. The non-streaming request was
+  accepted in strict `json_schema` mode (no fallback needed), the reply matched
+  the schema and usage was reported (17 in, 6 out). The streaming request was
+  accepted with `stream_options.include_usage` and reported usage (12 in, 6
+  out). The docs do not show this request shape; the test did.
+- `gemini-3.6-flash` and `gemini-3.8-flash` did not answer on that network
+  across several runs (503, connection timeouts, or no reply within 60 to 120
+  seconds), and a plain request without this codebase hung too. The cause is
+  unknown; being listed as free and stable in the docs did not make them usable.
+- `gemini-2.5-flash` returns `404` ("no longer available to new users").
+
+Still UNVERIFIED: streaming, JSON-schema output and usage for other Gemini
+models; the free-tier request and token limits for text models (shown only in
+the project's AI Studio dashboard); and behaviour beyond two tiny requests (the
+real activity summary, long chats and sustained use were not exercised).
 
 ### Decision
 
-- Do not call Gemini "supported" or "tested". The repository carries a commented
-  `.env.example` example only, and no default changes.
+- Do not call Gemini "supported". It was smoke-tested once, on one model, with
+  one key and network. The repository carries a commented `.env.example`
+  example only, and no default changes.
 - `ai:smoke` is the way to verify a provider: it sends one tiny JSON request and
   one tiny streaming request and reports status, model, usage and a reply
-  preview without printing secrets. A pass for Gemini is what would move these
-  items out of UNVERIFIED.
+  preview without printing secrets. Each request uses `AI_REQUEST_TIMEOUT_MS` as
+  its deadline and prints its elapsed time.
 - A compatible server that rejects `stream_options` with `400` or `422` gets one
   retry without it, remembered for later calls. Its usage is then estimated
   (characters / 4), which is how the budgets and the global request cap keep
@@ -127,4 +141,5 @@ none shows a last-updated date.
   customer data should go through a free-tier key. This matters for the public
   demo, where `AI_ENABLED=false` remains the safe setting unless the data is
   known to be fictional.
-- Model names and limits can change without notice; the example may go stale.
+- Model names and limits can change without notice; the example may go stale,
+  and a model that is listed as free may still be unusable from a given network.
