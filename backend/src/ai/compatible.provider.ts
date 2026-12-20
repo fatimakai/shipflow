@@ -39,7 +39,7 @@ function toProviderError(error: unknown): AiProviderError {
   );
 }
 
-type JsonMode = 'json_schema' | 'json_object' | 'prompt';
+export type JsonMode = 'json_schema' | 'json_object' | 'prompt';
 const JSON_MODES: readonly JsonMode[] = [
   'json_schema',
   'json_object',
@@ -84,6 +84,17 @@ export class CompatibleProvider implements AiProvider {
   private streamOptionsSupported = true;
 
   constructor(private readonly client: OpenAI) {}
+
+  /** What this server has been found to accept; read by `ai:smoke`. */
+  get capabilities(): {
+    jsonMode: JsonMode;
+    streamUsageOption: 'sent' | 'rejected';
+  } {
+    return {
+      jsonMode: JSON_MODES[this.jsonModeIndex],
+      streamUsageOption: this.streamOptionsSupported ? 'sent' : 'rejected',
+    };
+  }
 
   /**
    * Opens the stream asking for usage. A server that rejects `stream_options`

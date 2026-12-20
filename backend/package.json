@@ -27,6 +27,7 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
     "prisma:studio": "prisma studio",
+    "ai:smoke": "nest build && node tools/ai-smoke.mjs",
     "db:backup": "node tools/database-backup.mjs",
     "db:restore": "node tools/database-restore.mjs",
     "security:audit": "pnpm audit --prod --audit-level high",
