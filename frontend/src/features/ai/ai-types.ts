@@ -17,6 +17,10 @@ export type AiChatEvent =
     }
   | { type: "error"; message: string; statusCode: number }
 
+export interface AiStatus {
+  enabled: boolean
+}
+
 export interface AiActivitySummary {
   aiGenerated: boolean
   eventCount: number

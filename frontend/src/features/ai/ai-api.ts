@@ -2,13 +2,16 @@ import { apiClient, apiPostStream } from "@/api/api-client"
 import { ApiError } from "@/api/api-error"
 
 import { readSseMessages, toChatEvent } from "./ai-stream"
-import type { AiActivitySummary, AiChatEvent } from "./ai-types"
+import type { AiActivitySummary, AiChatEvent, AiStatus } from "./ai-types"
 
 function aiPath(organizationId: string) {
   return `/organizations/${encodeURIComponent(organizationId)}/ai`
 }
 
 export const aiApi = {
+  getStatus: (organizationId: string) =>
+    apiClient.get<AiStatus>(`${aiPath(organizationId)}/status`, { auth: true }),
+
   async *streamChat(
     organizationId: string,
     body: { conversationId?: string; message: string },

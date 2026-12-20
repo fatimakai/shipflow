@@ -20,6 +20,7 @@ import { useAuthStore } from "@/stores/auth.store"
 import { OrganizationSwitcher } from "@/features/organizations/components/OrganizationSwitcher"
 import type { OrganizationCapability } from "@/features/organizations/organization-capabilities"
 import { hasOrganizationCapability } from "@/features/organizations/organization-capabilities"
+import { useAiAvailability } from "@/features/ai/use-ai-status"
 import { useActiveOrganization } from "@/features/organizations/organization-queries"
 
 const mainNav = [
@@ -72,6 +73,7 @@ export function Sidebar({ isOpen, close }: SidebarProps) {
   const location = useLocation()
   const user = useAuthStore((state) => state.user)
   const organization = useActiveOrganization()
+  const aiAvailable = useAiAvailability(organization)
   const displayName = user ? getUserDisplayName(user) : "ShipFlow user"
 
   const getLinkClass = (item: { name: string; path: string }) => {
@@ -129,6 +131,7 @@ export function Sidebar({ isOpen, close }: SidebarProps) {
                 .filter(
                   (item) =>
                     (item.path !== "/files" || !env.isPublicDemo) &&
+                    (item.path !== "/ai" || aiAvailable) &&
                     (!item.capability ||
                       hasOrganizationCapability(organization, item.capability))
                 )
