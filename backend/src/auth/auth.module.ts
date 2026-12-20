@@ -8,6 +8,8 @@ import { CookieOriginGuard } from './cookie-origin.guard';
 import { PasswordService } from './password.service';
 import { TokenService } from './token.service';
 import { OAuthController } from './oauth.controller';
+import { GuestController } from './guest.controller';
+import { GuestService } from './guest.service';
 import { GitHubOAuthGuard, GoogleOAuthGuard } from './oauth.guard';
 import { OAuthStateStore } from './oauth-state.store';
 import { GitHubStrategy, GoogleStrategy } from './oauth.strategy';
@@ -22,12 +24,18 @@ import { TwoFactorController } from './two-factor.controller';
     JwtModule.register({}),
     PassportModule.register({ session: false }),
   ],
-  controllers: [AuthController, OAuthController, TwoFactorController],
+  controllers: [
+    AuthController,
+    GuestController,
+    OAuthController,
+    TwoFactorController,
+  ],
   providers: [
     AuthService,
     PasswordService,
     TokenService,
     AccessTokenGuard,
+    GuestService,
     CookieOriginGuard,
     OAuthStateStore,
     GoogleStrategy,

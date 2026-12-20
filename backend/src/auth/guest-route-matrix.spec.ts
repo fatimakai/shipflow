@@ -31,6 +31,7 @@ import {
   GUEST_ACCESS_KEY,
   type GuestAccessMode,
 } from './guest-access.decorator';
+import { GuestController } from './guest.controller';
 import { OAuthController } from './oauth.controller';
 import { TwoFactorController } from './two-factor.controller';
 
@@ -45,6 +46,7 @@ const CONTROLLERS: readonly Type<unknown>[] = [
   AuthController,
   BillingPlansController,
   FilesController,
+  GuestController,
   HealthController,
   InvitationsController,
   LocalFileContentController,

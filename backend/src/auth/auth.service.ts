@@ -563,6 +563,7 @@ export class AuthService {
       displayName: user.displayName,
       avatarUrl: user.avatarUrl,
       emailVerified: user.emailVerifiedAt !== null,
+      isGuest: false,
     };
   }
 
