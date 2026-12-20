@@ -77,6 +77,22 @@ describe('runAiSmoke', () => {
     expect(text).toContain('PASS  streaming');
   });
 
+  it('shows the provider status label next to the error type', async () => {
+    const provider = fakeProvider({
+      generateJson: jest
+        .fn()
+        .mockRejectedValue(
+          new AiProviderError('InternalServerError', 503, 'UNAVAILABLE'),
+        ),
+    });
+
+    const report = await runAiSmoke(provider, 'm');
+
+    expect(report.lines.join('\n')).toContain(
+      'InternalServerError (UNAVAILABLE)',
+    );
+  });
+
   it('fails when the reply is not valid JSON for the schema', async () => {
     const provider = fakeProvider({
       generateJson: jest.fn().mockResolvedValue({

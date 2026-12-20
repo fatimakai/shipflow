@@ -44,7 +44,9 @@ function describeFailure(error: unknown): { status: string; detail: string } {
   if (error instanceof AiProviderError) {
     return {
       status: error.providerStatus?.toString() ?? 'none',
-      detail: error.message,
+      detail: error.providerCode
+        ? `${error.message} (${error.providerCode})`
+        : error.message,
     };
   }
   return { status: 'none', detail: 'unknown error' };

@@ -1,4 +1,4 @@
-import OpenAI from 'openai';
+import OpenAI, { type APIError } from 'openai';
 import type {
   ChatCompletionChunk,
   ChatCompletionMessageParam,
@@ -27,15 +27,46 @@ function usageOf(usage: ChatUsage | null | undefined): AiTokenUsage | null {
   return inputTokens + outputTokens > 0 ? { inputTokens, outputTokens } : null;
 }
 
+const SAFE_LABEL = /^[A-Za-z0-9_.-]{1,40}$/;
+
+/**
+ * A short label such as `UNAVAILABLE` or `invalid_api_key` from the error body.
+ * Only values that look like labels are kept, so a message that echoes part of
+ * the request or a key can never be passed on.
+ */
+function providerCodeOf(
+  error: Pick<APIError, 'error' | 'code' | 'type'>,
+): string | undefined {
+  // The SDK keeps the `error` member of the JSON body here. A body that is a
+  // bare array is dropped by the SDK, in which case there is no label.
+  const body: unknown = error.error;
+  const candidates: unknown[] = [
+    typeof body === 'object' && body !== null
+      ? (body as { status?: unknown }).status
+      : undefined,
+    error.code,
+    error.type,
+  ];
+  for (const candidate of candidates) {
+    const label = typeof candidate === 'number' ? String(candidate) : candidate;
+    if (typeof label === 'string' && SAFE_LABEL.test(label)) return label;
+  }
+  return undefined;
+}
+
 function toProviderError(error: unknown): AiProviderError {
   if (error instanceof AiProviderError) return error;
-  const status =
-    error instanceof OpenAI.APIError && typeof error.status === 'number'
-      ? error.status
-      : undefined;
+  if (error instanceof OpenAI.APIError) {
+    return new AiProviderError(
+      // The SDK's error classes all report the name "Error"; the class name
+      // (InternalServerError, APIConnectionError, ...) is the useful part.
+      error.constructor.name,
+      typeof error.status === 'number' ? error.status : undefined,
+      providerCodeOf(error),
+    );
+  }
   return new AiProviderError(
-    error instanceof Error ? error.name : 'Unknown provider error',
-    status,
+    error instanceof Error ? error.constructor.name : 'Unknown provider error',
   );
 }
 

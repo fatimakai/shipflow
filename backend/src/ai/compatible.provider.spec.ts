@@ -310,3 +310,51 @@ describe('CompatibleProvider structured output', () => {
     expect(result).toEqual({ text: '{"a"', usage: null, truncated: true });
   });
 });
+
+describe('CompatibleProvider error reporting', () => {
+  async function failure(error: Error): Promise<AiProviderError> {
+    const create = jest.fn().mockRejectedValue(error);
+    return (await collect(providerWith(create).streamText(streamRequest)).catch(
+      (caught: unknown) => caught,
+    )) as AiProviderError;
+  }
+
+  it('reports the SDK error class instead of the generic name "Error"', async () => {
+    const result = await failure(
+      OpenAI.APIError.generate(503, { error: 'x' }, 'x', new Headers()),
+    );
+
+    expect(result.message).toBe('InternalServerError');
+    expect(result.providerStatus).toBe(503);
+  });
+
+  it('keeps the status label from the error body', async () => {
+    const body = {
+      error: { code: 503, message: 'very long text', status: 'UNAVAILABLE' },
+    };
+
+    const result = await failure(
+      OpenAI.APIError.generate(503, body, undefined, new Headers()),
+    );
+
+    expect(result.providerCode).toBe('UNAVAILABLE');
+    expect(result.message).not.toContain('very long text');
+  });
+
+  it('drops error text that does not look like a short label', async () => {
+    const body = {
+      error: {
+        message: 'Incorrect API key provided: sk-abc***xyz',
+        code: 'Incorrect API key provided: sk-abc***xyz',
+        type: 'invalid_request_error',
+      },
+    };
+
+    const result = await failure(
+      OpenAI.APIError.generate(401, body, undefined, new Headers()),
+    );
+
+    expect(result.providerCode).toBe('invalid_request_error');
+    expect(JSON.stringify(result)).not.toContain('sk-abc');
+  });
+});
