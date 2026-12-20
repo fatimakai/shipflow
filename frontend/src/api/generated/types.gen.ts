@@ -14,44 +14,45 @@ export type ApiErrorResponseDto = {
     requestId: string;
 };
 
-export type BillingPlanResponseDto = {
-    code: 'FREE' | 'PRO';
-    name: string;
-    description: string;
-    currency: string;
-    monthlyPriceCents: number;
-    annualPriceCents: number;
-    features: Array<string>;
+export type AiStatusResponseDto = {
+    /**
+     * Whether the AI assistant is enabled and configured
+     */
+    enabled: boolean;
 };
 
-export type BillingPlanListResponseDto = {
-    items: Array<BillingPlanResponseDto>;
+export type AiChatRequestDto = {
+    /**
+     * The configured AI_MAX_INPUT_CHARS limit may be lower than this maximum.
+     */
+    message: string;
+    /**
+     * Continue one of your own conversations in this organization.
+     */
+    conversationId?: string;
 };
 
-export type BillingStateResponseDto = {
-    plan: BillingPlanResponseDto;
-    subscriptionStatus?: 'INCOMPLETE' | 'INCOMPLETE_EXPIRED' | 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'UNPAID' | 'PAUSED';
-    interval?: 'MONTHLY' | 'ANNUAL';
-    hasPaidAccess: boolean;
-    currentPeriodStart?: string | null;
-    currentPeriodEnd?: string | null;
-    trialEnd?: string | null;
-    gracePeriodEndsAt?: string | null;
-    cancelAtPeriodEnd: boolean;
+export type ActivitySummaryRequestDto = {
+    /**
+     * How many days of workspace activity to summarise.
+     */
+    days?: number;
 };
 
-export type CreateCheckoutSessionDto = {
-    interval: 'MONTHLY' | 'ANNUAL';
-};
-
-export type CheckoutSessionResponseDto = {
-    sessionId: string;
-    url: string;
-    expiresAt?: string | null;
-};
-
-export type PortalSessionResponseDto = {
-    url: string;
+export type ActivitySummaryResponseDto = {
+    headline: string;
+    highlights: Array<string>;
+    risks: Array<string>;
+    periodDays: number;
+    /**
+     * Audit events counted by the server, not by the model.
+     */
+    eventCount: number;
+    /**
+     * False when there was no activity and the model was not called.
+     */
+    aiGenerated: boolean;
+    generatedAt: string;
 };
 
 export type AuthUserResponseDto = {
@@ -60,6 +61,10 @@ export type AuthUserResponseDto = {
     displayName?: string | null;
     avatarUrl?: string | null;
     emailVerified: boolean;
+    /**
+     * True only for the read-only public-demo guest
+     */
+    isGuest: boolean;
 };
 
 export type AuthResponseDto = {
@@ -114,6 +119,10 @@ export type ResetPasswordDto = {
     password: string;
 };
 
+export type GuestAvailabilityResponseDto = {
+    enabled: true;
+};
+
 export type TwoFactorStatusResponseDto = {
     enabled: boolean;
     setupPending: boolean;
@@ -160,6 +169,46 @@ export type TwoFactorChallengeDto = {
      */
     code: string;
     challengeToken: string;
+};
+
+export type BillingPlanResponseDto = {
+    code: 'FREE' | 'PRO';
+    name: string;
+    description: string;
+    currency: string;
+    monthlyPriceCents: number;
+    annualPriceCents: number;
+    features: Array<string>;
+};
+
+export type BillingPlanListResponseDto = {
+    items: Array<BillingPlanResponseDto>;
+};
+
+export type BillingStateResponseDto = {
+    plan: BillingPlanResponseDto;
+    subscriptionStatus?: 'INCOMPLETE' | 'INCOMPLETE_EXPIRED' | 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'UNPAID' | 'PAUSED';
+    interval?: 'MONTHLY' | 'ANNUAL';
+    hasPaidAccess: boolean;
+    currentPeriodStart?: string | null;
+    currentPeriodEnd?: string | null;
+    trialEnd?: string | null;
+    gracePeriodEndsAt?: string | null;
+    cancelAtPeriodEnd: boolean;
+};
+
+export type CreateCheckoutSessionDto = {
+    interval: 'MONTHLY' | 'ANNUAL';
+};
+
+export type CheckoutSessionResponseDto = {
+    sessionId: string;
+    url: string;
+    expiresAt?: string | null;
+};
+
+export type PortalSessionResponseDto = {
+    url: string;
 };
 
 export type InitiateFileUploadDto = {
@@ -360,6 +409,9 @@ export type InvitationResponseDto = {
     } | null;
     createdAt: string;
     updatedAt: string;
+    /**
+     * Single-display shareable link returned only when public-demo mode creates or rotates an invitation
+     */
     invitationUrl?: string;
 };
 
@@ -427,94 +479,72 @@ export type AppControllerGetHelloV1Responses = {
 
 export type AppControllerGetHelloV1Response = AppControllerGetHelloV1Responses[keyof AppControllerGetHelloV1Responses];
 
-export type BillingPlansControllerListPlansV1Data = {
+export type AiControllerGetStatusV1Data = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/v1/billing/plans';
+    url: '/api/v1/organizations/{organizationId}/ai/status';
 };
 
-export type BillingPlansControllerListPlansV1Responses = {
-    200: BillingPlanListResponseDto;
-};
-
-export type BillingPlansControllerListPlansV1Response = BillingPlansControllerListPlansV1Responses[keyof BillingPlansControllerListPlansV1Responses];
-
-export type OrganizationBillingControllerGetBillingStateV1Data = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/organizations/{organizationId}/billing';
-};
-
-export type OrganizationBillingControllerGetBillingStateV1Errors = {
-    401: ApiErrorResponseDto;
-    403: ApiErrorResponseDto;
-    404: ApiErrorResponseDto;
+export type AiControllerGetStatusV1Errors = {
     /**
      * Unexpected server error
      */
     500: ApiErrorResponseDto;
 };
 
-export type OrganizationBillingControllerGetBillingStateV1Error = OrganizationBillingControllerGetBillingStateV1Errors[keyof OrganizationBillingControllerGetBillingStateV1Errors];
+export type AiControllerGetStatusV1Error = AiControllerGetStatusV1Errors[keyof AiControllerGetStatusV1Errors];
 
-export type OrganizationBillingControllerGetBillingStateV1Responses = {
-    200: BillingStateResponseDto;
+export type AiControllerGetStatusV1Responses = {
+    200: AiStatusResponseDto;
 };
 
-export type OrganizationBillingControllerGetBillingStateV1Response = OrganizationBillingControllerGetBillingStateV1Responses[keyof OrganizationBillingControllerGetBillingStateV1Responses];
+export type AiControllerGetStatusV1Response = AiControllerGetStatusV1Responses[keyof AiControllerGetStatusV1Responses];
 
-export type OrganizationBillingControllerCreateCheckoutSessionV1Data = {
-    body: CreateCheckoutSessionDto;
+export type AiControllerStreamChatV1Data = {
+    body: AiChatRequestDto;
     path?: never;
     query?: never;
-    url: '/api/v1/organizations/{organizationId}/billing/checkout-session';
+    url: '/api/v1/organizations/{organizationId}/ai/chat';
 };
 
-export type OrganizationBillingControllerCreateCheckoutSessionV1Errors = {
-    401: ApiErrorResponseDto;
-    403: ApiErrorResponseDto;
-    404: ApiErrorResponseDto;
-    409: ApiErrorResponseDto;
+export type AiControllerStreamChatV1Errors = {
     /**
      * Unexpected server error
      */
     500: ApiErrorResponseDto;
 };
 
-export type OrganizationBillingControllerCreateCheckoutSessionV1Error = OrganizationBillingControllerCreateCheckoutSessionV1Errors[keyof OrganizationBillingControllerCreateCheckoutSessionV1Errors];
+export type AiControllerStreamChatV1Error = AiControllerStreamChatV1Errors[keyof AiControllerStreamChatV1Errors];
 
-export type OrganizationBillingControllerCreateCheckoutSessionV1Responses = {
-    201: CheckoutSessionResponseDto;
+export type AiControllerStreamChatV1Responses = {
+    /**
+     * A text/event-stream response
+     */
+    200: unknown;
 };
 
-export type OrganizationBillingControllerCreateCheckoutSessionV1Response = OrganizationBillingControllerCreateCheckoutSessionV1Responses[keyof OrganizationBillingControllerCreateCheckoutSessionV1Responses];
-
-export type OrganizationBillingControllerCreatePortalSessionV1Data = {
-    body?: never;
+export type AiControllerSummariseActivityV1Data = {
+    body: ActivitySummaryRequestDto;
     path?: never;
     query?: never;
-    url: '/api/v1/organizations/{organizationId}/billing/portal-session';
+    url: '/api/v1/organizations/{organizationId}/ai/activity-summary';
 };
 
-export type OrganizationBillingControllerCreatePortalSessionV1Errors = {
-    401: ApiErrorResponseDto;
-    403: ApiErrorResponseDto;
-    404: ApiErrorResponseDto;
+export type AiControllerSummariseActivityV1Errors = {
     /**
      * Unexpected server error
      */
     500: ApiErrorResponseDto;
 };
 
-export type OrganizationBillingControllerCreatePortalSessionV1Error = OrganizationBillingControllerCreatePortalSessionV1Errors[keyof OrganizationBillingControllerCreatePortalSessionV1Errors];
+export type AiControllerSummariseActivityV1Error = AiControllerSummariseActivityV1Errors[keyof AiControllerSummariseActivityV1Errors];
 
-export type OrganizationBillingControllerCreatePortalSessionV1Responses = {
-    201: PortalSessionResponseDto;
+export type AiControllerSummariseActivityV1Responses = {
+    200: ActivitySummaryResponseDto;
 };
 
-export type OrganizationBillingControllerCreatePortalSessionV1Response = OrganizationBillingControllerCreatePortalSessionV1Responses[keyof OrganizationBillingControllerCreatePortalSessionV1Responses];
+export type AiControllerSummariseActivityV1Response = AiControllerSummariseActivityV1Responses[keyof AiControllerSummariseActivityV1Responses];
 
 export type AuthControllerRegisterV1Data = {
     body: RegisterDtoWritable;
@@ -763,6 +793,52 @@ export type AuthControllerResetPasswordV1Responses = {
 
 export type AuthControllerResetPasswordV1Response = AuthControllerResetPasswordV1Responses[keyof AuthControllerResetPasswordV1Responses];
 
+export type GuestControllerGetAvailabilityV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/guest';
+};
+
+export type GuestControllerGetAvailabilityV1Errors = {
+    404: ApiErrorResponseDto;
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+};
+
+export type GuestControllerGetAvailabilityV1Error = GuestControllerGetAvailabilityV1Errors[keyof GuestControllerGetAvailabilityV1Errors];
+
+export type GuestControllerGetAvailabilityV1Responses = {
+    200: GuestAvailabilityResponseDto;
+};
+
+export type GuestControllerGetAvailabilityV1Response = GuestControllerGetAvailabilityV1Responses[keyof GuestControllerGetAvailabilityV1Responses];
+
+export type GuestControllerStartSessionV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/guest';
+};
+
+export type GuestControllerStartSessionV1Errors = {
+    404: ApiErrorResponseDto;
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+};
+
+export type GuestControllerStartSessionV1Error = GuestControllerStartSessionV1Errors[keyof GuestControllerStartSessionV1Errors];
+
+export type GuestControllerStartSessionV1Responses = {
+    200: AuthResponseDto;
+};
+
+export type GuestControllerStartSessionV1Response = GuestControllerStartSessionV1Responses[keyof GuestControllerStartSessionV1Responses];
+
 export type OAuthControllerStartGoogleV1Data = {
     body?: never;
     path?: never;
@@ -974,6 +1050,95 @@ export type TwoFactorControllerVerifyChallengeV1Responses = {
 };
 
 export type TwoFactorControllerVerifyChallengeV1Response = TwoFactorControllerVerifyChallengeV1Responses[keyof TwoFactorControllerVerifyChallengeV1Responses];
+
+export type BillingPlansControllerListPlansV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/billing/plans';
+};
+
+export type BillingPlansControllerListPlansV1Responses = {
+    200: BillingPlanListResponseDto;
+};
+
+export type BillingPlansControllerListPlansV1Response = BillingPlansControllerListPlansV1Responses[keyof BillingPlansControllerListPlansV1Responses];
+
+export type OrganizationBillingControllerGetBillingStateV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/organizations/{organizationId}/billing';
+};
+
+export type OrganizationBillingControllerGetBillingStateV1Errors = {
+    401: ApiErrorResponseDto;
+    403: ApiErrorResponseDto;
+    404: ApiErrorResponseDto;
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+};
+
+export type OrganizationBillingControllerGetBillingStateV1Error = OrganizationBillingControllerGetBillingStateV1Errors[keyof OrganizationBillingControllerGetBillingStateV1Errors];
+
+export type OrganizationBillingControllerGetBillingStateV1Responses = {
+    200: BillingStateResponseDto;
+};
+
+export type OrganizationBillingControllerGetBillingStateV1Response = OrganizationBillingControllerGetBillingStateV1Responses[keyof OrganizationBillingControllerGetBillingStateV1Responses];
+
+export type OrganizationBillingControllerCreateCheckoutSessionV1Data = {
+    body: CreateCheckoutSessionDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/organizations/{organizationId}/billing/checkout-session';
+};
+
+export type OrganizationBillingControllerCreateCheckoutSessionV1Errors = {
+    401: ApiErrorResponseDto;
+    403: ApiErrorResponseDto;
+    404: ApiErrorResponseDto;
+    409: ApiErrorResponseDto;
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+};
+
+export type OrganizationBillingControllerCreateCheckoutSessionV1Error = OrganizationBillingControllerCreateCheckoutSessionV1Errors[keyof OrganizationBillingControllerCreateCheckoutSessionV1Errors];
+
+export type OrganizationBillingControllerCreateCheckoutSessionV1Responses = {
+    201: CheckoutSessionResponseDto;
+};
+
+export type OrganizationBillingControllerCreateCheckoutSessionV1Response = OrganizationBillingControllerCreateCheckoutSessionV1Responses[keyof OrganizationBillingControllerCreateCheckoutSessionV1Responses];
+
+export type OrganizationBillingControllerCreatePortalSessionV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/organizations/{organizationId}/billing/portal-session';
+};
+
+export type OrganizationBillingControllerCreatePortalSessionV1Errors = {
+    401: ApiErrorResponseDto;
+    403: ApiErrorResponseDto;
+    404: ApiErrorResponseDto;
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+};
+
+export type OrganizationBillingControllerCreatePortalSessionV1Error = OrganizationBillingControllerCreatePortalSessionV1Errors[keyof OrganizationBillingControllerCreatePortalSessionV1Errors];
+
+export type OrganizationBillingControllerCreatePortalSessionV1Responses = {
+    201: PortalSessionResponseDto;
+};
+
+export type OrganizationBillingControllerCreatePortalSessionV1Response = OrganizationBillingControllerCreatePortalSessionV1Responses[keyof OrganizationBillingControllerCreatePortalSessionV1Responses];
 
 export type FilesControllerInitiateUploadV1Data = {
     body: InitiateFileUploadDto;

@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom"
 import { AdminLayout } from "./components/layout/AdminLayout"
 import { PageLoading } from "./components/layout/PageLoading"
 import {
+  GuestBlockedRoute,
   ProtectedRoute,
   PublicOnlyRoute,
 } from "./features/auth/components/RouteGuards"
@@ -132,10 +133,12 @@ export function AppRoutes() {
         <Route path="/auth/two-factor" element={<TwoFactorChallengePage />} />
 
         <Route element={<ProtectedRoute />}>
-          <Route
-            path="/invitations/accept"
-            element={<AcceptInvitationPage />}
-          />
+          <Route element={<GuestBlockedRoute />}>
+            <Route
+              path="/invitations/accept"
+              element={<AcceptInvitationPage />}
+            />
+          </Route>
           <Route element={<AdminLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route
@@ -188,17 +191,19 @@ export function AppRoutes() {
                 element={<Notifications />}
               />
             </Route>
-            <Route path="/settings/profile" element={<Profile />} />
-            <Route path="/settings/security" element={<Profile />} />
-            <Route
-              element={
-                <OrganizationCapabilityRoute capability="organization:read" />
-              }
-            >
+            <Route element={<GuestBlockedRoute />}>
+              <Route path="/settings/profile" element={<Profile />} />
+              <Route path="/settings/security" element={<Profile />} />
               <Route
-                path="/settings/organization"
-                element={<OrganizationSettings />}
-              />
+                element={
+                  <OrganizationCapabilityRoute capability="organization:read" />
+                }
+              >
+                <Route
+                  path="/settings/organization"
+                  element={<OrganizationSettings />}
+                />
+              </Route>
             </Route>
           </Route>
         </Route>

@@ -1,5 +1,6 @@
 import { Check, ChevronsUpDown, Plus, Settings } from "lucide-react"
 import { useState } from "react"
+import { useAuthStore } from "@/stores/auth.store"
 import { useNavigate } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
 
@@ -31,6 +32,7 @@ export function OrganizationSwitcher() {
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const activeOrganization = useActiveOrganization()
   const organizations = useOrganizations()
+  const isGuest = useAuthStore((state) => state.user?.isGuest === true)
   const activeOrganizationId = useOrganizationStore(
     (state) => state.activeOrganizationId
   )
@@ -79,21 +81,29 @@ export function OrganizationSwitcher() {
               </DropdownMenuItem>
             ))}
           </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => navigate("/settings/organization")}>
-            <Settings />
-            Organization settings
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setIsCreateOpen(true)}>
-            <Plus />
-            Create organization
-          </DropdownMenuItem>
+          {!isGuest && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => navigate("/settings/organization")}
+              >
+                <Settings />
+                Organization settings
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setIsCreateOpen(true)}>
+                <Plus />
+                Create organization
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
-      <CreateOrganizationDialog
-        open={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
-      />
+      {!isGuest && (
+        <CreateOrganizationDialog
+          open={isCreateOpen}
+          onOpenChange={setIsCreateOpen}
+        />
+      )}
     </>
   )
 }

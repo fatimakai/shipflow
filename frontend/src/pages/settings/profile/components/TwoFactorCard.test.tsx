@@ -33,6 +33,7 @@ function renderCard() {
       displayName: "Secured User",
       email: "secured@example.com",
       emailVerified: true,
+      isGuest: false,
       id: "d3aef285-e012-4636-b739-c449695bf53b",
     },
   })

@@ -23,6 +23,7 @@ describe("restoreSession", () => {
             displayName: "Restored User",
             email: "restored@example.com",
             emailVerified: true,
+            isGuest: false,
             id: "8ce7296a-3328-4ac7-a4ad-22bc0e6f811e",
           },
         })
