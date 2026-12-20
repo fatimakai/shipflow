@@ -427,8 +427,9 @@ protected by the `ai:use` capability (Owner, Admin and Member; not Viewer):
   through the configured provider. For each it prints pass or fail, the status,
   the model, whether usage was reported and the first 80 characters of the reply,
   and for a compatible server which JSON mode and `stream_options` setting it
-  accepted. It never prints the key, headers or request, needs no database, and
-  exits non-zero on failure. On success the status shows `2xx` because the SDK
+  accepted. Each request has a deadline of `AI_REQUEST_TIMEOUT_MS` (60 seconds
+  by default) and its elapsed time is printed. It never prints the key, headers or
+  request, needs no database, and exits non-zero on failure. On success the status shows `2xx` because the SDK
   does not expose it; failures show the real status.
 
 ### Gemini notes (from Google's docs, read 2026-12-20)

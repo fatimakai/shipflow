@@ -12,7 +12,8 @@ import {
 import { CompatibleProvider } from './compatible.provider';
 
 const REPLY_PREVIEW_CHARS = 80;
-const SMOKE_TIMEOUT_MS = 30000;
+/** Used when the caller does not pass one; matches AI_REQUEST_TIMEOUT_MS. */
+const DEFAULT_SMOKE_TIMEOUT_MS = 60000;
 
 interface SmokeCheck {
   name: string;
@@ -22,6 +23,7 @@ interface SmokeCheck {
   usage: AiTokenUsage | null;
   detail: string;
   reply: string;
+  elapsedMs: number;
 }
 
 const SUMMARY_SCHEMA = {
@@ -55,8 +57,10 @@ function describeFailure(error: unknown): { status: string; detail: string } {
 async function checkJson(
   provider: AiProvider,
   model: string,
+  timeoutMs: number,
 ): Promise<SmokeCheck> {
   const name = 'non-streaming JSON';
+  const startedAt = Date.now();
   try {
     const result = await provider.generateJson({
       model,
@@ -65,7 +69,7 @@ async function checkJson(
       maxOutputTokens: 256,
       schemaName: 'smoke_reply',
       schema: SUMMARY_SCHEMA,
-      signal: AbortSignal.timeout(SMOKE_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     let validJson = false;
     try {
@@ -86,6 +90,7 @@ async function checkJson(
         ? `valid JSON matching the schema${result.truncated ? ', but truncated' : ''}`
         : 'reply is not valid JSON for the schema',
       reply: preview(result.text),
+      elapsedMs: Date.now() - startedAt,
     };
   } catch (error) {
     return {
@@ -93,6 +98,7 @@ async function checkJson(
       ok: false,
       usage: null,
       reply: '',
+      elapsedMs: Date.now() - startedAt,
       ...describeFailure(error),
     };
   }
@@ -101,8 +107,10 @@ async function checkJson(
 async function checkStream(
   provider: AiProvider,
   model: string,
+  timeoutMs: number,
 ): Promise<SmokeCheck> {
   const name = 'streaming';
+  const startedAt = Date.now();
   try {
     let text = '';
     let usage: AiTokenUsage | null = null;
@@ -112,7 +120,7 @@ async function checkStream(
       instructions: 'Answer in at most five words.',
       input: [{ role: 'user', content: 'Say hello.' }],
       maxOutputTokens: 128,
-      signal: AbortSignal.timeout(SMOKE_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     })) {
       if (event.type === 'delta') text += event.text;
       else {
@@ -128,6 +136,7 @@ async function checkStream(
       usage,
       detail: ok ? 'stream completed' : 'stream ended without any text',
       reply: preview(text),
+      elapsedMs: Date.now() - startedAt,
     };
   } catch (error) {
     return {
@@ -135,6 +144,7 @@ async function checkStream(
       ok: false,
       usage: null,
       reply: '',
+      elapsedMs: Date.now() - startedAt,
       ...describeFailure(error),
     };
   }
@@ -146,7 +156,7 @@ function formatCheck(check: SmokeCheck, model: string): string[] {
     : 'not reported';
   return [
     `${check.ok ? 'PASS' : 'FAIL'}  ${check.name}`,
-    `      status: ${check.status}   model: ${model}   usage: ${usage}`,
+    `      status: ${check.status}   model: ${model}   usage: ${usage}   time: ${(check.elapsedMs / 1000).toFixed(1)}s`,
     `      ${check.detail}`,
     `      reply: ${JSON.stringify(check.reply)}`,
   ];
@@ -157,14 +167,18 @@ export interface SmokeReport {
   lines: string[];
 }
 
-/** Sends one tiny non-streaming and one tiny streaming request. */
+/**
+ * Sends one tiny non-streaming and one tiny streaming request, each with its
+ * own deadline of `timeoutMs` (AI_REQUEST_TIMEOUT_MS when run from the CLI).
+ */
 export async function runAiSmoke(
   provider: AiProvider,
   model: string,
+  timeoutMs: number = DEFAULT_SMOKE_TIMEOUT_MS,
 ): Promise<SmokeReport> {
   const checks = [
-    await checkJson(provider, model),
-    await checkStream(provider, model),
+    await checkJson(provider, model, timeoutMs),
+    await checkStream(provider, model, timeoutMs),
   ];
   const lines = checks.flatMap((check) => formatCheck(check, model));
 
@@ -184,7 +198,9 @@ export async function runAiSmoke(
  */
 export function createProviderFromEnvironment(
   env: Record<string, string | undefined>,
-): { provider: AiProvider; model: string } | { error: string } {
+):
+  | { provider: AiProvider; model: string; timeoutMs: number }
+  | { error: string } {
   const aiValues = Object.fromEntries(
     Object.entries(env).filter(
       ([key, value]) =>
@@ -220,21 +236,29 @@ export function createProviderFromEnvironment(
         `AI_PROVIDER=compatible the base URL) is missing for AI_PROVIDER=${values.AI_PROVIDER}`,
     };
   }
-  return { provider, model: values.AI_MODEL };
+  return {
+    provider,
+    model: values.AI_MODEL,
+    timeoutMs: values.AI_REQUEST_TIMEOUT_MS,
+  };
 }
 
 /** Entry point for `pnpm ai:smoke`; returns the process exit code. */
 export async function aiSmokeMain(
   env: Record<string, string | undefined>,
   print: (line: string) => void,
+  run: typeof runAiSmoke = runAiSmoke,
 ): Promise<number> {
   const created = createProviderFromEnvironment(env);
   if ('error' in created) {
     print(`FAIL  ${created.error}`);
     return 1;
   }
-  print(`Provider check using model ${created.model}`);
-  const report = await runAiSmoke(created.provider, created.model);
+  print(
+    `Provider check using model ${created.model} ` +
+      `(deadline ${created.timeoutMs / 1000}s per request, from AI_REQUEST_TIMEOUT_MS)`,
+  );
+  const report = await run(created.provider, created.model, created.timeoutMs);
   report.lines.forEach(print);
   print(report.ok ? 'Smoke test passed.' : 'Smoke test FAILED.');
   return report.ok ? 0 : 1;

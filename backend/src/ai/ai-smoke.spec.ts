@@ -43,6 +43,42 @@ describe('runAiSmoke', () => {
     expect(text).toContain('"Hello there"');
   });
 
+  it('shows how long each request took', async () => {
+    const report = await runAiSmoke(fakeProvider(), 'm');
+
+    expect(report.lines.join('\n')).toMatch(/time: \d+\.\ds/);
+  });
+
+  it('enforces the deadline it is given on both requests', async () => {
+    const hangUntilAborted = (signal: AbortSignal): Promise<never> =>
+      new Promise((_resolve, reject) => {
+        signal.addEventListener('abort', () =>
+          reject(new AiProviderError('APIUserAbortError')),
+        );
+      });
+    const provider = fakeProvider({
+      generateJson: jest
+        .fn()
+        .mockImplementation((request: { signal: AbortSignal }) =>
+          hangUntilAborted(request.signal),
+        ),
+      // eslint-disable-next-line require-yield
+      streamText: jest.fn().mockImplementation(async function* (request: {
+        signal: AbortSignal;
+      }): AsyncGenerator<AiStreamEvent> {
+        await hangUntilAborted(request.signal);
+      }),
+    });
+
+    const report = await runAiSmoke(provider, 'm', 30);
+    const text = report.lines.join('\n');
+
+    expect(report.ok).toBe(false);
+    expect(text).toContain('FAIL  non-streaming JSON');
+    expect(text).toContain('FAIL  streaming');
+    expect(text).toContain('APIUserAbortError');
+  });
+
   it('cuts the reply preview to 80 characters', async () => {
     const provider = fakeProvider({
       generateJson: jest.fn().mockResolvedValue({
@@ -198,6 +234,28 @@ describe('aiSmokeMain', () => {
     expect(code).toBe(1);
     expect(lines.join('\n')).toContain('AI_BASE_URL');
     expect(lines.join('\n')).not.toContain(SECRET);
+  });
+
+  it('uses AI_REQUEST_TIMEOUT_MS as the deadline and says so', async () => {
+    const lines: string[] = [];
+    const run = jest.fn().mockResolvedValue({ ok: true, lines: [] });
+
+    const code = await aiSmokeMain(
+      {
+        AI_PROVIDER: 'compatible',
+        AI_BASE_URL: 'https://example.invalid/v1',
+        AI_API_KEY: SECRET,
+        AI_MODEL: 'm',
+        AI_REQUEST_TIMEOUT_MS: '1000',
+      },
+      (line) => lines.push(line),
+      run,
+    );
+
+    expect(code).toBe(0);
+    expect(lines[0]).toContain('deadline 1s per request');
+    expect(lines.join('\n')).not.toContain(SECRET);
+    expect(run).toHaveBeenCalledWith(expect.anything(), 'm', 1000);
   });
 
   it('fails when AI_ENABLED is false even with a key', async () => {
