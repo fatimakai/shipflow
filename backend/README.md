@@ -463,7 +463,7 @@ UNVERIFIED (not confirmed in the docs):
 - That `stream_options.include_usage` is accepted and returns usage. It appears
   only in a code example, with no explanation.
 - The free-tier request and token limits for text models. They are shown only in
-  your AI Studio dashboard (https://aistudio.google.com/rate-limit).
+  the project's AI Studio dashboard (https://aistudio.google.com/rate-limit).
 
 **Data use:** free-tier prompts and replies may be used by Google to improve its
 products, so no real customer data should go through a free-tier key.
