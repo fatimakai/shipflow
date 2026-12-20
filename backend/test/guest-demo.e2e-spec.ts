@@ -23,6 +23,13 @@ import {
   type GuestAccessMode,
 } from '../src/auth/guest-access.decorator';
 import { DEMO_GUEST_EMAIL } from '../src/auth/guest.constants';
+import {
+  DEMO_DEDUPE_PREFIX,
+  DEMO_EMAIL_DOMAIN,
+  DEMO_NOTIFICATIONS,
+  DEMO_ORGANIZATION_SLUG,
+} from '../src/demo/demo-seed.data';
+import { DemoSeedService } from '../src/demo/demo-seed.service';
 import { TokenService } from '../src/auth/token.service';
 import { GUEST_CAPABILITIES } from '../src/authorization/authorization.service';
 import { EnvironmentVariables } from '../src/config/env.validation';
@@ -52,12 +59,12 @@ const sleep = (milliseconds: number) =>
 
 describe('Read-only guest demo (e2e, public-demo profile)', () => {
   const marker = randomUUID();
+  const startedAt = new Date();
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let tokens: TokenService;
   let config: ConfigService<EnvironmentVariables, true>;
   let guest: { id: string; email: string };
-  let createdGuest = false;
   let ownerId: string;
   let outsiderId: string;
   let organizationId: string;
@@ -117,6 +124,25 @@ describe('Read-only guest demo (e2e, public-demo profile)', () => {
         ],
       },
     });
+
+  const demoRows = async () => {
+    const organization = await prisma.organization.findUnique({
+      where: { slug: DEMO_ORGANIZATION_SLUG },
+      include: {
+        memberships: { include: { user: true } },
+        subscription: { include: { plan: true } },
+        stripeCustomer: true,
+      },
+    });
+    const notifications = await prisma.notification.count({
+      where: { dedupeKey: { startsWith: DEMO_DEDUPE_PREFIX } },
+    });
+    const users = await prisma.user.count({
+      where: { email: { endsWith: `@${DEMO_EMAIL_DOMAIN}` } },
+    });
+
+    return { organization, notifications, users };
+  };
 
   function discoverRoutes(): RouteUnderTest[] {
     const reflector = app.get(Reflector);
@@ -194,7 +220,6 @@ describe('Read-only guest demo (e2e, public-demo profile)', () => {
           emailVerifiedAt: new Date(),
         },
       }));
-    createdGuest = !existing;
     const [owner, outsider] = await Promise.all(
       ['owner', 'outsider'].map((name) =>
         prisma.user.create({
@@ -252,15 +277,28 @@ describe('Read-only guest demo (e2e, public-demo profile)', () => {
 
   afterAll(async () => {
     await prisma.notification.deleteMany({
-      where: { dedupeKey: `guest-e2e-${marker}` },
+      where: { dedupeKey: { startsWith: `guest-e2e-${marker}` } },
     });
     await prisma.organization.deleteMany({
-      where: { id: { in: [organizationId, otherOrganizationId] } },
+      where: {
+        OR: [
+          { id: { in: [organizationId, otherOrganizationId] } },
+          // The workspace the application seeded at boot, only if this run made it.
+          { slug: DEMO_ORGANIZATION_SLUG, createdAt: { gte: startedAt } },
+        ],
+      },
     });
-    await prisma.user.deleteMany({ where: { email: { contains: marker } } });
-    if (createdGuest) {
-      await prisma.user.deleteMany({ where: { id: guest.id } });
-    }
+    await prisma.user.deleteMany({
+      where: {
+        OR: [
+          { email: { contains: marker } },
+          {
+            email: { endsWith: `@${DEMO_EMAIL_DOMAIN}` },
+            createdAt: { gte: startedAt },
+          },
+        ],
+      },
+    });
     await app.close();
   });
 
@@ -325,19 +363,25 @@ describe('Read-only guest demo (e2e, public-demo profile)', () => {
           items: Array<{ id: string; currentUserCapabilities: string[] }>;
         }
       ).items;
-      expect(items.map((item) => item.id)).toEqual([organizationId]);
-      expect([...items[0].currentUserCapabilities].sort()).toEqual(
-        [...GUEST_CAPABILITIES].sort(),
-      );
+      expect(items.map((item) => item.id)).toContain(organizationId);
+      expect(items.map((item) => item.id)).not.toContain(otherOrganizationId);
+
+      for (const item of items) {
+        expect([...item.currentUserCapabilities].sort()).toEqual(
+          [...GUEST_CAPABILITIES].sort(),
+        );
+      }
 
       await get(`/api/v1/organizations/${organizationId}`).expect(200);
       await get(`/api/v1/organizations/${organizationId}/members`).expect(200);
       await get(`/api/v1/organizations/${organizationId}/billing`).expect(200);
       const notifications = await get('/api/v1/notifications').expect(200);
-      expect((notifications.body as { items: unknown[] }).items).toHaveLength(
-        1,
-      );
-      await get('/api/v1/notifications/unread-count').expect(200, { count: 1 });
+      expect(
+        (notifications.body as { items: Array<{ title: string }> }).items.map(
+          (item) => item.title,
+        ),
+      ).toContain('Welcome to the demo');
+      await get('/api/v1/notifications/unread-count').expect(200);
       await get('/api/v1/notifications/preferences').expect(200);
     });
 
@@ -436,6 +480,88 @@ describe('Read-only guest demo (e2e, public-demo profile)', () => {
     });
   });
 
+  describe('the seeded demo workspace', () => {
+    it('was created when the application started', async () => {
+      const { organization, notifications, users } = await demoRows();
+
+      expect(organization).not.toBeNull();
+      expect(organization?.memberships.map((m) => m.role).sort()).toEqual(
+        ['ADMIN', 'MEMBER', 'MEMBER', 'OWNER', 'VIEWER', 'VIEWER'].sort(),
+      );
+      expect(organization?.subscription).toMatchObject({
+        status: 'ACTIVE',
+        interval: 'ANNUAL',
+      });
+      expect(organization?.subscription?.plan.code).toBe('PRO');
+      expect(notifications).toBe(DEMO_NOTIFICATIONS.length);
+      expect(users).toBe(6);
+
+      // Nobody can sign in as a demo user: no password, no OAuth link, no session.
+      const accounts = await prisma.user.findMany({
+        where: { email: { endsWith: `@${DEMO_EMAIL_DOMAIN}` } },
+        include: { oauthAccounts: true, sessions: true },
+      });
+
+      for (const account of accounts) {
+        expect(account.passwordHash).toBeNull();
+        expect(account.oauthAccounts).toHaveLength(0);
+        expect(account.sessions).toHaveLength(0);
+      }
+    });
+
+    it('lets a guest read it, billing included, without any Stripe call', async () => {
+      const token = guestToken;
+      const demo = (await demoRows()).organization;
+
+      const members = await http()
+        .get(`/api/v1/organizations/${demo?.id}/members`)
+        .auth(token, { type: 'bearer' })
+        .expect(200);
+      const billing = await http()
+        .get(`/api/v1/organizations/${demo?.id}/billing`)
+        .auth(token, { type: 'bearer' })
+        .expect(200);
+      const notifications = await http()
+        .get('/api/v1/notifications')
+        .auth(token, { type: 'bearer' })
+        .expect(200);
+
+      expect((members.body as { items: unknown[] }).items).toHaveLength(6);
+      expect(billing.body).toMatchObject({
+        plan: { code: 'PRO' },
+        subscriptionStatus: 'ACTIVE',
+        hasPaidAccess: true,
+      });
+      expect(
+        (notifications.body as { items: unknown[] }).items.length,
+      ).toBeGreaterThanOrEqual(DEMO_NOTIFICATIONS.length);
+    });
+
+    it('writes nothing when it runs again', async () => {
+      const seeder = app.get(DemoSeedService);
+      const before = await demoRows();
+      const touched = await prisma.user.findMany({
+        where: { email: { endsWith: `@${DEMO_EMAIL_DOMAIN}` } },
+        select: { id: true, updatedAt: true },
+        orderBy: { id: 'asc' },
+      });
+
+      await expect(seeder.seed()).resolves.toBe('already-seeded');
+
+      const after = await demoRows();
+      expect(after.users).toBe(before.users);
+      expect(after.notifications).toBe(before.notifications);
+      expect(after.organization?.memberships).toHaveLength(6);
+      expect(
+        await prisma.user.findMany({
+          where: { email: { endsWith: `@${DEMO_EMAIL_DOMAIN}` } },
+          select: { id: true, updatedAt: true },
+          orderBy: { id: 'asc' },
+        }),
+      ).toEqual(touched);
+    });
+  });
+
   describe('the kill switch and the profile', () => {
     it.each([
       ['DEMO_GUEST_ENABLED is false', { DEMO_GUEST_ENABLED: false }],
@@ -494,6 +620,42 @@ describe('Read-only guest demo (e2e, public-demo profile)', () => {
       expect(
         statuses.filter((status) => status === 200).length,
       ).toBeLessThanOrEqual(10);
+    });
+  });
+
+  describe('concurrent starts', () => {
+    it('cannot be duplicated by several starts at once', async () => {
+      const seeder = app.get(DemoSeedService);
+
+      // Remove the seeded workspace, then start three seeders together.
+      await prisma.organization.deleteMany({
+        where: { slug: DEMO_ORGANIZATION_SLUG },
+      });
+      await prisma.user.deleteMany({
+        where: { email: { endsWith: `@${DEMO_EMAIL_DOMAIN}` } },
+      });
+
+      const results = await Promise.all([
+        seeder.seed(),
+        seeder.seed(),
+        seeder.seed(),
+      ]);
+      const { organization, notifications, users } = await demoRows();
+
+      expect(results).toContain('seeded');
+      expect(users).toBe(6);
+      expect(notifications).toBe(DEMO_NOTIFICATIONS.length);
+      expect(organization?.memberships).toHaveLength(6);
+      expect(
+        await prisma.organization.count({
+          where: { slug: DEMO_ORGANIZATION_SLUG },
+        }),
+      ).toBe(1);
+      expect(
+        await prisma.subscription.count({
+          where: { organizationId: organization?.id },
+        }),
+      ).toBe(1);
     });
   });
 });
