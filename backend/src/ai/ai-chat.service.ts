@@ -148,7 +148,7 @@ export class AiChatService {
     let truncated = false;
     let completed = false;
     let failure: unknown;
-    const model = this.config.getOrThrow<string>('OPENAI_MODEL');
+    const model = this.config.getOrThrow<string>('AI_MODEL');
 
     try {
       for await (const event of provider.streamText({

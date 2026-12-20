@@ -356,6 +356,60 @@ describe('environmentValidationSchema', () => {
     });
   });
 
+  it('defaults AI_PROVIDER to openai and AI_MODEL to OPENAI_MODEL', () => {
+    const result = environmentValidationSchema.validate({
+      DATABASE_URL: databaseUrl,
+      OPENAI_MODEL: 'custom-openai-model',
+    });
+    const env = result.value as EnvironmentVariables;
+
+    expect(result.error).toBeUndefined();
+    expect(env.AI_PROVIDER).toBe('openai');
+    expect(env.AI_MODEL).toBe('custom-openai-model');
+  });
+
+  it('lets AI_MODEL override OPENAI_MODEL', () => {
+    const result = environmentValidationSchema.validate({
+      DATABASE_URL: databaseUrl,
+      AI_MODEL: 'override-model',
+    });
+
+    expect((result.value as EnvironmentVariables).AI_MODEL).toBe(
+      'override-model',
+    );
+  });
+
+  it('requires a base URL and model for the compatible provider', () => {
+    const { error } = environmentValidationSchema.validate(
+      { DATABASE_URL: databaseUrl, AI_PROVIDER: 'compatible' },
+      { abortEarly: false },
+    );
+
+    expect(error?.message).toContain('AI_BASE_URL');
+    expect(error?.message).toContain('AI_MODEL');
+  });
+
+  it('accepts a fully configured compatible provider', () => {
+    const result = environmentValidationSchema.validate({
+      DATABASE_URL: databaseUrl,
+      AI_PROVIDER: 'compatible',
+      AI_BASE_URL: 'https://example.invalid/v1',
+      AI_API_KEY: 'test-key',
+      AI_MODEL: 'free-model',
+    });
+
+    expect(result.error).toBeUndefined();
+  });
+
+  it('rejects an unknown AI_PROVIDER', () => {
+    const { error } = environmentValidationSchema.validate({
+      DATABASE_URL: databaseUrl,
+      AI_PROVIDER: 'other',
+    });
+
+    expect(error?.message).toContain('AI_PROVIDER');
+  });
+
   it('rejects out-of-range AI limits', () => {
     const { error } = environmentValidationSchema.validate(
       {

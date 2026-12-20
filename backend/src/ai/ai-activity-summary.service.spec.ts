@@ -54,7 +54,7 @@ function build(
     record: jest.fn().mockResolvedValue(undefined),
   };
   const values: Record<string, unknown> = {
-    OPENAI_MODEL: 'test-model',
+    AI_MODEL: 'test-model',
     AI_REQUEST_TIMEOUT_MS: timeoutMs,
     AI_MAX_OUTPUT_TOKENS: 300,
   };

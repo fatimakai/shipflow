@@ -90,7 +90,7 @@ export class AiActivitySummaryService {
       this.config.getOrThrow<number>('AI_REQUEST_TIMEOUT_MS'),
     );
 
-    const model = this.config.getOrThrow<string>('OPENAI_MODEL');
+    const model = this.config.getOrThrow<string>('AI_MODEL');
     let result;
     try {
       result = await provider.generateJson({

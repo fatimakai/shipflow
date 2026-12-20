@@ -116,8 +116,12 @@ export interface EnvironmentVariables {
   S3_BUCKET?: string;
   S3_ENDPOINT?: string;
   S3_FORCE_PATH_STYLE: boolean;
+  AI_PROVIDER: 'openai' | 'compatible';
   OPENAI_API_KEY?: string;
   OPENAI_MODEL: string;
+  AI_BASE_URL?: string;
+  AI_API_KEY?: string;
+  AI_MODEL: string;
   AI_REQUEST_TIMEOUT_MS: number;
   AI_MAX_OUTPUT_TOKENS: number;
   AI_MAX_INPUT_CHARS: number;
@@ -490,8 +494,33 @@ export const environmentValidationSchema = Joi.object({
   S3_FORCE_PATH_STYLE: Joi.boolean().default(false),
 
   // AI assistant. An empty key leaves the AI endpoints answering 503.
+  // AI_PROVIDER=openai uses the OpenAI Responses API (OPENAI_*); "compatible"
+  // uses any OpenAI-compatible chat-completions server (AI_BASE_URL/AI_API_KEY).
+  AI_PROVIDER: Joi.string().valid('openai', 'compatible').default('openai'),
   OPENAI_API_KEY: Joi.string().trim().empty('').optional(),
   OPENAI_MODEL: Joi.string().trim().min(1).max(100).default('gpt-5.4-mini'),
+  AI_BASE_URL: Joi.string()
+    .trim()
+    .empty('')
+    .uri({ scheme: ['http', 'https'] })
+    .when('AI_PROVIDER', {
+      is: 'compatible',
+      then: Joi.required(),
+      otherwise: Joi.optional(),
+    }),
+  AI_API_KEY: Joi.string().trim().empty('').optional(),
+  // The model actually used. Defaults to OPENAI_MODEL for the OpenAI provider;
+  // a compatible server has no sensible default, so it must be named.
+  AI_MODEL: Joi.string()
+    .trim()
+    .empty('')
+    .min(1)
+    .max(100)
+    .when('AI_PROVIDER', {
+      is: 'compatible',
+      then: Joi.required(),
+      otherwise: Joi.string().default(Joi.ref('OPENAI_MODEL')),
+    }),
   AI_REQUEST_TIMEOUT_MS: Joi.number()
     .integer()
     .min(1000)

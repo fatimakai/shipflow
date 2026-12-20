@@ -40,7 +40,7 @@ function failWhenAborted(signal: AbortSignal): Promise<never> {
 
 function createConfig(overrides: Record<string, unknown> = {}) {
   const values: Record<string, unknown> = {
-    OPENAI_MODEL: 'test-model',
+    AI_MODEL: 'test-model',
     AI_REQUEST_TIMEOUT_MS: 5000,
     AI_MAX_OUTPUT_TOKENS: 256,
     AI_MAX_INPUT_CHARS: 100,
