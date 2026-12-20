@@ -177,6 +177,74 @@ async function request<T>(
   return payload as T
 }
 
+interface ApiStreamOptions {
+  json?: unknown
+  signal?: AbortSignal
+}
+
+/**
+ * POSTs an authenticated request and returns the unread streaming response.
+ * Streaming endpoints are outside the generated OpenAPI client, so this reuses
+ * the same bearer token, single refresh-and-retry and error mapping as
+ * `request` but leaves the body for the caller to consume.
+ */
+export async function apiPostStream(
+  path: string,
+  options: ApiStreamOptions = {}
+): Promise<Response> {
+  const send = async (accessToken: string | null) => {
+    const headers = new Headers({ accept: "text/event-stream" })
+    if (options.json !== undefined) {
+      headers.set("content-type", "application/json")
+    }
+    if (accessToken) headers.set("authorization", `Bearer ${accessToken}`)
+
+    try {
+      return await fetch(`${env.apiBaseUrl}${path}`, {
+        body:
+          options.json === undefined ? undefined : JSON.stringify(options.json),
+        credentials: "same-origin",
+        headers,
+        method: "POST",
+        signal: options.signal,
+      })
+    } catch (error) {
+      if (options.signal?.aborted) throw error
+      throw new ApiError("Unable to reach the API", {
+        messages: [
+          error instanceof Error ? error.message : "Network request failed",
+        ],
+        statusCode: 0,
+      })
+    }
+  }
+
+  let response = await send(authAdapter.getAccessToken())
+
+  if (response.status === 401) {
+    let refreshedToken: string | null
+
+    try {
+      refreshedToken = await refreshAccessToken()
+    } catch (error) {
+      authAdapter.clearSession()
+      throw error
+    }
+
+    if (refreshedToken) {
+      response = await send(refreshedToken)
+    } else {
+      authAdapter.clearSession()
+    }
+  }
+
+  if (!response.ok) {
+    throw createApiError(response, await parseResponseBody(response))
+  }
+
+  return response
+}
+
 export const apiClient = {
   delete: <T>(path: string, options?: ApiRequestOptions) =>
     request<T>(path, { ...options, method: "DELETE" }),

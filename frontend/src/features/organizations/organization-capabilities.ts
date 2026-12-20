@@ -44,6 +44,7 @@ export const roleCapabilities: Readonly<
     "file:read",
     "file:upload",
     "file:delete",
+    "ai:use",
   ],
   ADMIN: [
     "organization:read",
@@ -61,6 +62,7 @@ export const roleCapabilities: Readonly<
     "file:read",
     "file:upload",
     "file:delete",
+    "ai:use",
   ],
   MEMBER: [
     "organization:read",
@@ -71,6 +73,7 @@ export const roleCapabilities: Readonly<
     "file:read",
     "file:upload",
     "file:delete",
+    "ai:use",
   ],
   VIEWER: [
     "organization:read",

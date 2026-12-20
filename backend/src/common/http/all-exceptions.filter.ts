@@ -47,6 +47,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
       );
     }
 
+    if (response.headersSent) {
+      // A streaming response has already started; the status line is final.
+      if (!response.writableEnded) response.end();
+      return;
+    }
+
     response.status(statusCode).json({
       statusCode,
       error,

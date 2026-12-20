@@ -110,6 +110,12 @@ backup, and restore workflows.
 | `S3_BUCKET`                         | None                      | Required private production bucket                                  |
 | `S3_ENDPOINT`                       | None                      | Optional S3-compatible endpoint for controlled environments         |
 | `S3_FORCE_PATH_STYLE`               | `false`                   | Enables path-style addressing for compatible test services          |
+| `OPENAI_API_KEY`                    | None                      | Enables the AI assistant; keep it in the untracked `.env` only      |
+| `OPENAI_MODEL`                      | `gpt-5.4-mini`            | Model used for chat and activity summaries                          |
+| `AI_REQUEST_TIMEOUT_MS`             | `60000`                   | Deadline for one provider call, including a whole chat stream       |
+| `AI_MAX_OUTPUT_TOKENS`              | `1024`                    | Output cap per request (reasoning models may count thinking here)   |
+| `AI_MAX_INPUT_CHARS`                | `4000`                    | Longest chat message accepted                                       |
+| `AI_DAILY_TOKEN_LIMIT_PER_ORG`      | `100000`                  | Input plus output tokens per organization per UTC day               |
 
 Application runtime values, including the Prisma connection settings, are
 loaded through `@nestjs/config` and validated with Joi. Invalid application
@@ -366,6 +372,28 @@ seconds while visible, refresh on focus, and pause while hidden. The persistence
 preference, recipient, and polling rules are recorded in
 [ADR 0009](docs/adr/0009-notification-backend.md).
 
+## AI Assistant
+
+Phase 1 adds an OpenAI-backed assistant under `/api/v1/organizations/:organizationId/ai`,
+protected by the `ai:use` capability (Owner, Admin and Member; not Viewer):
+
+- `POST /chat` streams an answer as server-sent events (`conversation`, `delta`,
+  `done`, or `error` if the provider fails after the stream starts). It enforces an
+  output-token cap and a request deadline, and aborts the provider call when the
+  client disconnects. Conversations and messages are stored per user and
+  organization; the chat does not read workspace data.
+- `POST /activity-summary` sends only aggregated audit-log counts (event type,
+  outcome, severity, count, last time) to the model with a strict JSON schema, and
+  validates the reply again before returning it. Invalid output returns `502`.
+- Token counts reported by the provider are stored in `ai_usage`. Once an
+  organization reaches `AI_DAILY_TOKEN_LIMIT_PER_ORG` for the UTC day, requests
+  return `429`. Both routes are rate limited and audited.
+- Without `OPENAI_API_KEY` the routes return `503`. The routes are not blocked in
+  the public demo, so the budget and rate limits are the only guard on spend there.
+
+Streams that are cancelled before the provider reports usage are not counted.
+See [ADR 0016](docs/adr/0016-ai-assistant-phase-1.md).
+
 ## Authorization
 
 Organization authorization uses named capabilities from a central role matrix.
@@ -378,12 +406,12 @@ Organization responses include `currentUserCapabilities` for frontend
 navigation and control states. These values never replace backend enforcement.
 The approved baseline is:
 
-| Role   | Baseline access                                                                           |
-| ------ | ----------------------------------------------------------------------------------------- |
-| Owner  | All capabilities; ownership must be transferred before leaving                            |
-| Admin  | Organization updates, ordinary membership/invitation management, notifications, and files |
-| Member | Organization/member reads, own notifications, and file read/upload/delete                 |
-| Viewer | Organization/member reads, own notifications, and file read/download only                 |
+| Role   | Baseline access                                                                                         |
+| ------ | ------------------------------------------------------------------------------------------------------- |
+| Owner  | All capabilities; ownership must be transferred before leaving                                          |
+| Admin  | Organization updates, ordinary membership/invitation management, notifications, files, and AI assistant |
+| Member | Organization/member reads, own notifications, file read/upload/delete, and AI assistant                 |
+| Viewer | Organization/member reads, own notifications, and file read/download only                               |
 
 Billing is Owner-only. Admins cannot manage other Admins, and only Owners can
 transfer ownership or delete an organization. The complete capability matrix,

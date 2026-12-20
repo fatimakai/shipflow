@@ -1,0 +1,91 @@
+import { HttpException } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
+import type { EnvironmentVariables } from '../config/env.validation';
+import type { PrismaService } from '../database/prisma.service';
+import { AiUsageFeature } from '../generated/prisma/enums';
+import { AiUsageService } from './ai-usage.service';
+
+function build(sum: {
+  inputTokens: number | null;
+  outputTokens: number | null;
+}) {
+  const prisma = {
+    aiUsage: {
+      aggregate: jest.fn().mockResolvedValue({ _sum: sum }),
+      create: jest.fn().mockResolvedValue({}),
+    },
+  };
+  const config = {
+    getOrThrow: () => 1000,
+  } as unknown as ConfigService<EnvironmentVariables, true>;
+  return {
+    prisma,
+    service: new AiUsageService(prisma as unknown as PrismaService, config),
+  };
+}
+
+describe('AiUsageService', () => {
+  it('allows requests while the organization is under its daily budget', async () => {
+    const { service, prisma } = build({ inputTokens: 400, outputTokens: 500 });
+
+    await expect(service.assertWithinBudget('org-1')).resolves.toBeUndefined();
+    expect(prisma.aiUsage.aggregate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          organizationId: 'org-1',
+          createdAt: { gte: expect.any(Date) as Date },
+        },
+      }),
+    );
+  });
+
+  it('treats an organization with no usage as under budget', async () => {
+    const { service } = build({ inputTokens: null, outputTokens: null });
+
+    await expect(service.assertWithinBudget('org-1')).resolves.toBeUndefined();
+  });
+
+  it('answers 429 once the daily budget is reached', async () => {
+    const { service } = build({ inputTokens: 600, outputTokens: 400 });
+
+    const failure = await service
+      .assertWithinBudget('org-1')
+      .catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(HttpException);
+    expect((failure as HttpException).getStatus()).toBe(429);
+  });
+
+  it('stores the provider-reported counts', async () => {
+    const { service, prisma } = build({ inputTokens: 0, outputTokens: 0 });
+
+    await service.record({
+      organizationId: 'org-1',
+      userId: 'user-1',
+      feature: AiUsageFeature.CHAT,
+      model: 'm',
+      usage: { inputTokens: 5, outputTokens: 9 },
+    });
+
+    expect(prisma.aiUsage.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        inputTokens: 5,
+        outputTokens: 9,
+      }) as unknown,
+    });
+  });
+
+  it('never throws when persisting usage fails', async () => {
+    const { service, prisma } = build({ inputTokens: 0, outputTokens: 0 });
+    prisma.aiUsage.create.mockRejectedValue(new Error('db down'));
+
+    await expect(
+      service.record({
+        organizationId: 'org-1',
+        userId: 'user-1',
+        feature: AiUsageFeature.CHAT,
+        model: 'm',
+        usage: { inputTokens: 1, outputTokens: 1 },
+      }),
+    ).resolves.toBeUndefined();
+  });
+});

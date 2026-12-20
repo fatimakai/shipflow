@@ -7,6 +7,7 @@ import {
   CreditCard,
   Bell,
   FolderOpen,
+  Sparkles,
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { ShipFlowLogo } from "@/components/brand/ShipFlowLogo"
@@ -34,6 +35,12 @@ const mainNav = [
     path: "/files",
     icon: FolderOpen,
     capability: "file:read",
+  },
+  {
+    name: "Assistant",
+    path: "/ai",
+    icon: Sparkles,
+    capability: "ai:use",
   },
   {
     name: "Billing",

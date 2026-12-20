@@ -154,6 +154,27 @@ enum FileStorageProvider {
   @@map("file_storage_provider")
 }
 
+enum AiMessageRole {
+  USER      @map("user")
+  ASSISTANT @map("assistant")
+
+  @@map("ai_message_role")
+}
+
+enum AiMessageStatus {
+  COMPLETE   @map("complete")
+  INCOMPLETE @map("incomplete")
+
+  @@map("ai_message_status")
+}
+
+enum AiUsageFeature {
+  CHAT             @map("chat")
+  ACTIVITY_SUMMARY @map("activity_summary")
+
+  @@map("ai_usage_feature")
+}
+
 enum AuditActorType {
   ANONYMOUS     @map("anonymous")
   USER          @map("user")
@@ -203,6 +224,8 @@ model User {
   uploadedFiles           StoredFile[]             @relation("FileUploader")
   twoFactorCredential     TwoFactorCredential?
   twoFactorChallenges     TwoFactorChallenge[]
+  aiConversations         AiConversation[]
+  aiUsage                 AiUsage[]
 
   @@index([status], map: "users_status_idx")
   @@index([deletedAt], map: "users_deleted_at_idx")
@@ -339,6 +362,8 @@ model Organization {
   checkoutSession BillingCheckoutSession?
   notifications   Notification[]
   files           StoredFile[]
+  aiConversations AiConversation[]
+  aiUsage         AiUsage[]
 
   @@index([ownerId], map: "organizations_owner_id_idx")
   @@index([deletedAt], map: "organizations_deleted_at_idx")
@@ -575,6 +600,56 @@ model StoredFile {
   @@index([status, purgeAfter], map: "stored_files_status_purge_after_idx")
   @@index([auditExpiresAt], map: "stored_files_audit_expires_at_idx")
   @@map("stored_files")
+}
+
+model AiConversation {
+  id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  title          String?      @db.VarChar(160)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages       AiMessage[]
+  usage          AiUsage[]
+
+  @@index([organizationId, userId, updatedAt], map: "ai_conversations_organization_id_user_id_updated_at_idx")
+  @@index([userId], map: "ai_conversations_user_id_idx")
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  conversationId String          @map("conversation_id") @db.Uuid
+  role           AiMessageRole
+  content        String          @db.Text
+  status         AiMessageStatus @default(COMPLETE)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  conversation   AiConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt], map: "ai_messages_conversation_id_created_at_idx")
+  @@map("ai_messages")
+}
+
+model AiUsage {
+  id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  userId         String?         @map("user_id") @db.Uuid
+  conversationId String?         @map("conversation_id") @db.Uuid
+  feature        AiUsageFeature
+  model          String          @db.VarChar(100)
+  inputTokens    Int             @map("input_tokens")
+  outputTokens   Int             @map("output_tokens")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  conversation   AiConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt], map: "ai_usage_organization_id_created_at_idx")
+  @@index([userId], map: "ai_usage_user_id_idx")
+  @@index([conversationId], map: "ai_usage_conversation_id_idx")
+  @@map("ai_usage")
 }
 
 model AuditLog {

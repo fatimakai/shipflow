@@ -18,4 +18,5 @@ export enum Capability {
   FILE_READ = 'file:read',
   FILE_UPLOAD = 'file:upload',
   FILE_DELETE = 'file:delete',
+  AI_USE = 'ai:use',
 }

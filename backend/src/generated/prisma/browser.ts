@@ -123,6 +123,21 @@ export type NotificationPreference = Prisma.NotificationPreferenceModel
  */
 export type StoredFile = Prisma.StoredFileModel
 /**
+ * Model AiConversation
+ * 
+ */
+export type AiConversation = Prisma.AiConversationModel
+/**
+ * Model AiMessage
+ * 
+ */
+export type AiMessage = Prisma.AiMessageModel
+/**
+ * Model AiUsage
+ * 
+ */
+export type AiUsage = Prisma.AiUsageModel
+/**
  * Model AuditLog
  * 
  */
