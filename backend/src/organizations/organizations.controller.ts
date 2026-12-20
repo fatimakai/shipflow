@@ -92,7 +92,7 @@ export class OrganizationsController {
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: PaginationQueryDto,
   ): Promise<OrganizationListResponseDto> {
-    return this.organizationsService.listOrganizations(user.id, query);
+    return this.organizationsService.listOrganizations(user, query);
   }
 
   @Get(':organizationId')
@@ -101,8 +101,9 @@ export class OrganizationsController {
   @ApiOkResponse({ type: OrganizationResponseDto })
   getOrganization(
     @CurrentOrganizationContext() context: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
   ): OrganizationResponseDto {
-    return this.organizationsService.getOrganization(context);
+    return this.organizationsService.getOrganization(context, user.isGuest);
   }
 
   @Patch(':organizationId')

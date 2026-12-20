@@ -156,11 +156,11 @@ export class OrganizationsService {
   }
 
   async listOrganizations(
-    userId: string,
+    user: AuthenticatedUser,
     query: PaginationQueryDto,
   ): Promise<OrganizationListResponseDto> {
     const where = {
-      userId,
+      userId: user.id,
       organization: { deletedAt: null },
     } as const;
     const [memberships, total] = await this.prisma.$transaction([
@@ -184,17 +184,22 @@ export class OrganizationsService {
           membership.organization,
           membership.id,
           membership.role,
+          user.isGuest,
         ),
       ),
       pagination: this.pagination(query, total),
     };
   }
 
-  getOrganization(context: OrganizationContext): OrganizationResponseDto {
+  getOrganization(
+    context: OrganizationContext,
+    guest = false,
+  ): OrganizationResponseDto {
     return this.toOrganizationResponse(
       context.organization,
       context.membershipId,
       context.role,
+      guest,
     );
   }
 
@@ -796,6 +801,7 @@ export class OrganizationsService {
     organization: OrganizationRecord,
     membershipId: string,
     currentUserRole: MembershipRole,
+    guest = false,
   ): OrganizationResponseDto {
     return {
       id: organization.id,
@@ -805,8 +811,10 @@ export class OrganizationsService {
       owner: organization.owner,
       membershipId,
       currentUserRole,
-      currentUserCapabilities:
-        this.authorizationService.capabilitiesFor(currentUserRole),
+      currentUserCapabilities: this.authorizationService.capabilitiesFor(
+        currentUserRole,
+        guest,
+      ),
       memberCount: organization._count.memberships,
       createdAt: organization.createdAt,
       updatedAt: organization.updatedAt,

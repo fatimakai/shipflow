@@ -52,22 +52,44 @@ export const ROLE_CAPABILITIES: Readonly<
   ]),
 });
 
+/**
+ * What the read-only demo guest may do. It replaces the role's capabilities
+ * for a verified guest token; it is not derived from the Viewer role, whose
+ * capabilities are unchanged. Every entry is a read. The guest membership row
+ * is stored as Viewer only so that it exists; this set is what applies.
+ */
+export const GUEST_CAPABILITIES: readonly Capability[] = Object.freeze([
+  Capability.ORGANIZATION_READ,
+  Capability.MEMBERSHIP_READ,
+  Capability.NOTIFICATION_READ,
+  Capability.BILLING_READ,
+]);
+
 @Injectable()
 export class AuthorizationService {
-  capabilitiesFor(role: MembershipRole): Capability[] {
-    return [...ROLE_CAPABILITIES[role]];
+  capabilitiesFor(role: MembershipRole, guest = false): Capability[] {
+    return [...(guest ? GUEST_CAPABILITIES : ROLE_CAPABILITIES[role])];
   }
 
-  hasCapability(role: MembershipRole, capability: Capability): boolean {
-    return ROLE_CAPABILITIES[role].includes(capability);
+  hasCapability(
+    role: MembershipRole,
+    capability: Capability,
+    guest = false,
+  ): boolean {
+    return (guest ? GUEST_CAPABILITIES : ROLE_CAPABILITIES[role]).includes(
+      capability,
+    );
   }
 
   assertCapabilities(
     role: MembershipRole,
     capabilities: readonly Capability[],
+    guest = false,
   ): void {
     if (
-      capabilities.some((capability) => !this.hasCapability(role, capability))
+      capabilities.some(
+        (capability) => !this.hasCapability(role, capability, guest),
+      )
     ) {
       throw new ForbiddenException(
         'Required organization capability is missing',

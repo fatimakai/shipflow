@@ -6,6 +6,8 @@ export interface AuthenticatedUser {
   displayName: string | null;
   avatarUrl: string | null;
   emailVerified: boolean;
+  /** True only for a verified read-only demo guest token. */
+  isGuest: boolean;
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -23,6 +25,8 @@ export interface AccessTokenPayload {
   email: string;
   type: 'access';
   jti: string;
+  /** Set only on tokens issued by the guest endpoint. */
+  guest?: true;
 }
 
 export interface OAuthProfile {

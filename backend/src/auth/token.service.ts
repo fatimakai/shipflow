@@ -34,16 +34,41 @@ export class TokenService {
   }
 
   signAccessToken(user: { id: string; email: string }): Promise<string> {
-    const payload: AccessTokenPayload = {
-      sub: user.id,
-      email: user.email,
-      type: ACCESS_TOKEN_TYPE,
-      jti: randomUUID(),
-    };
+    return this.sign(
+      {
+        sub: user.id,
+        email: user.email,
+        type: ACCESS_TOKEN_TYPE,
+        jti: randomUUID(),
+      },
+      this.getAccessTokenTtlSeconds(),
+    );
+  }
 
+  /** A short-lived, refresh-less token for the read-only demo guest. */
+  signGuestAccessToken(
+    user: { id: string; email: string },
+    ttlSeconds: number,
+  ): Promise<string> {
+    return this.sign(
+      {
+        sub: user.id,
+        email: user.email,
+        type: ACCESS_TOKEN_TYPE,
+        jti: randomUUID(),
+        guest: true,
+      },
+      ttlSeconds,
+    );
+  }
+
+  private sign(
+    payload: AccessTokenPayload,
+    expiresInSeconds: number,
+  ): Promise<string> {
     return this.jwtService.signAsync(payload, {
       algorithm: 'HS256',
-      expiresIn: this.getAccessTokenTtlSeconds(),
+      expiresIn: expiresInSeconds,
       secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
     });
   }
@@ -58,7 +83,11 @@ export class TokenService {
         },
       );
 
-      if (payload.type !== ACCESS_TOKEN_TYPE || !payload.sub) {
+      if (
+        payload.type !== ACCESS_TOKEN_TYPE ||
+        !payload.sub ||
+        (payload.guest !== undefined && payload.guest !== true)
+      ) {
         throw new UnauthorizedException('Invalid access token');
       }
 

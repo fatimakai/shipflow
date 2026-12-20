@@ -4,7 +4,10 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { MembershipRole } from '../generated/prisma/enums';
-import { AuthorizationService } from './authorization.service';
+import {
+  AuthorizationService,
+  GUEST_CAPABILITIES,
+} from './authorization.service';
 import { Capability } from './capability';
 
 const expectedCapabilities: Record<MembershipRole, ReadonlySet<Capability>> = {
@@ -75,6 +78,75 @@ describe('AuthorizationService', () => {
       }
     },
   );
+
+  describe('read-only guest', () => {
+    // The explicit list: changing the guest's reach must change this test.
+    const expectedGuestCapabilities = [
+      Capability.ORGANIZATION_READ,
+      Capability.MEMBERSHIP_READ,
+      Capability.NOTIFICATION_READ,
+      Capability.BILLING_READ,
+    ];
+
+    it('has exactly the explicit capability set', () => {
+      expect([...GUEST_CAPABILITIES].sort()).toEqual(
+        [...expectedGuestCapabilities].sort(),
+      );
+    });
+
+    it.each(Object.values(MembershipRole))(
+      'applies the guest set instead of the %s role capabilities',
+      (role) => {
+        expect(service.capabilitiesFor(role, true).sort()).toEqual(
+          [...expectedGuestCapabilities].sort(),
+        );
+      },
+    );
+
+    it.each(
+      Object.values(Capability).filter(
+        (capability) => !expectedGuestCapabilities.includes(capability),
+      ),
+    )('denies %s to a guest even on an Owner membership', (capability) => {
+      expect(
+        service.hasCapability(MembershipRole.OWNER, capability, true),
+      ).toBe(false);
+      expect(() =>
+        service.assertCapabilities(MembershipRole.OWNER, [capability], true),
+      ).toThrow(ForbiddenException);
+    });
+
+    it('never grants a write, file, invitation or AI capability', () => {
+      const forbiddenSuffixes = [
+        ':update',
+        ':delete',
+        ':create',
+        ':manage',
+        ':change-role',
+        ':remove',
+        ':resend',
+        ':revoke',
+        ':transfer',
+        ':leave',
+        ':upload',
+        ':use',
+      ];
+
+      for (const capability of GUEST_CAPABILITIES) {
+        expect(capability.startsWith('file:')).toBe(false);
+        expect(capability.startsWith('invitation:')).toBe(false);
+        expect(
+          forbiddenSuffixes.some((suffix) => capability.endsWith(suffix)),
+        ).toBe(false);
+      }
+    });
+
+    it('leaves the Viewer role as it was', () => {
+      expect(new Set(service.capabilitiesFor(MembershipRole.VIEWER))).toEqual(
+        expectedCapabilities[MembershipRole.VIEWER],
+      );
+    });
+  });
 
   it('returns a defensive capability list', () => {
     const capabilities = service.capabilitiesFor(MembershipRole.ADMIN);

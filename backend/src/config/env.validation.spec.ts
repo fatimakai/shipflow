@@ -67,6 +67,34 @@ describe('environmentValidationSchema', () => {
     });
   });
 
+  it('keeps guest sessions off by default with bounded limits', () => {
+    const base = {
+      NODE_ENV: 'development',
+      CORS_ORIGINS: 'http://localhost:5173',
+      DATABASE_URL: databaseUrl,
+    };
+    const defaults = environmentValidationSchema.validate(base);
+
+    expect(defaults.error).toBeUndefined();
+    expect(defaults.value).toMatchObject({
+      DEMO_GUEST_ENABLED: false,
+      DEMO_GUEST_TOKEN_TTL_SECONDS: 1800,
+      DEMO_GUEST_DAILY_SESSION_LIMIT: 300,
+    });
+    expect(
+      environmentValidationSchema.validate({
+        ...base,
+        DEMO_GUEST_TOKEN_TTL_SECONDS: 59,
+      }).error?.message,
+    ).toContain('DEMO_GUEST_TOKEN_TTL_SECONDS');
+    expect(
+      environmentValidationSchema.validate({
+        ...base,
+        DEMO_GUEST_TOKEN_TTL_SECONDS: 3601,
+      }).error?.message,
+    ).toContain('DEMO_GUEST_TOKEN_TTL_SECONDS');
+  });
+
   it('rejects CORS entries that are not HTTP origins', () => {
     const { error } = environmentValidationSchema.validate({
       CORS_ORIGINS: 'https://app.example.com/path',

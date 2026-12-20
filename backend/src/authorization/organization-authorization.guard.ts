@@ -74,12 +74,19 @@ export class OrganizationAuthorizationGuard implements CanActivate {
       this.authorizationService.assertCapabilities(
         organizationContext.role,
         capabilities,
+        authenticatedRequest.user.isGuest,
       );
       (request as OrganizationAuthorizedRequest).organizationContext =
         organizationContext;
 
       return true;
     } catch (error) {
+      // A verified guest token is anonymous visitor traffic; its denials are
+      // not audited, so they cannot become database writes.
+      if (authenticatedRequest.user?.isGuest) {
+        throw error;
+      }
+
       const statusCode =
         error instanceof HttpException ? error.getStatus() : 500;
       await this.audit.recordSafely({
