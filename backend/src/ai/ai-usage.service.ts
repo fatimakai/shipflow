@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { EnvironmentVariables } from '../config/env.validation';
 import { PrismaService } from '../database/prisma.service';
 import type { AiUsageFeature } from '../generated/prisma/enums';
+import { AI_ESTIMATED_CHARS_PER_TOKEN } from './ai.constants';
 import type { AiTokenUsage } from './ai.types';
 
 export interface AiUsageRecord {
@@ -12,6 +13,22 @@ export interface AiUsageRecord {
   feature: AiUsageFeature;
   model: string;
   usage: AiTokenUsage;
+  /** True when the counts are an estimate because the provider sent none. */
+  estimated?: true;
+}
+
+/**
+ * Approximates usage as characters / 4. Only used when the provider reports
+ * nothing, so free or self-hosted providers still count towards the budgets.
+ */
+export function estimateTokenUsage(
+  inputChars: number,
+  outputChars: number,
+): AiTokenUsage {
+  return {
+    inputTokens: Math.ceil(inputChars / AI_ESTIMATED_CHARS_PER_TOKEN),
+    outputTokens: Math.ceil(outputChars / AI_ESTIMATED_CHARS_PER_TOKEN),
+  };
 }
 
 function startOfUtcDay(now: Date): Date {
@@ -79,8 +96,15 @@ export class AiUsageService {
     }
   }
 
-  /** Stores the token counts the provider reported; never throws. */
+  /** Stores the token counts (reported or estimated); never throws. */
   async record(input: AiUsageRecord): Promise<void> {
+    if (input.estimated) {
+      this.logger.log({
+        event: 'ai.usage.estimated',
+        feature: input.feature,
+        model: input.model,
+      });
+    }
     try {
       await this.prisma.aiUsage.create({
         data: {

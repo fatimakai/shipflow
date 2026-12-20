@@ -3,7 +3,7 @@ import type { ConfigService } from '@nestjs/config';
 import type { EnvironmentVariables } from '../config/env.validation';
 import type { PrismaService } from '../database/prisma.service';
 import { AiUsageFeature } from '../generated/prisma/enums';
-import { AiUsageService } from './ai-usage.service';
+import { AiUsageService, estimateTokenUsage } from './ai-usage.service';
 
 function build(
   sum: {
@@ -117,5 +117,22 @@ describe('AiUsageService', () => {
         usage: { inputTokens: 1, outputTokens: 1 },
       }),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe('estimateTokenUsage', () => {
+  it('approximates tokens as characters divided by four, rounding up', () => {
+    expect(estimateTokenUsage(400, 40)).toEqual({
+      inputTokens: 100,
+      outputTokens: 10,
+    });
+    expect(estimateTokenUsage(5, 1)).toEqual({
+      inputTokens: 2,
+      outputTokens: 1,
+    });
+    expect(estimateTokenUsage(0, 0)).toEqual({
+      inputTokens: 0,
+      outputTokens: 0,
+    });
   });
 });

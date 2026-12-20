@@ -21,7 +21,7 @@ import {
   AI_PROVIDER,
 } from './ai.constants';
 import { requireAiProvider } from './ai.providers';
-import { AiUsageService } from './ai-usage.service';
+import { AiUsageService, estimateTokenUsage } from './ai-usage.service';
 import { AiProviderError, type AiProvider } from './ai.types';
 import { ActivitySummaryResponseDto } from './dto/activity-summary.dto';
 
@@ -91,19 +91,15 @@ export class AiActivitySummaryService {
     );
 
     const model = this.config.getOrThrow<string>('AI_MODEL');
+    const userContent =
+      `Period: last ${periodDays} days. Columns: event | outcome | ` +
+      `severity | count | last seen.\n${table}`;
     let result;
     try {
       result = await provider.generateJson({
         model,
         instructions: ACTIVITY_SUMMARY_INSTRUCTIONS,
-        input: [
-          {
-            role: 'user',
-            content:
-              `Period: last ${periodDays} days. Columns: event | outcome | ` +
-              `severity | count | last seen.\n${table}`,
-          },
-        ],
+        input: [{ role: 'user', content: userContent }],
         maxOutputTokens: this.config.getOrThrow<number>('AI_MAX_OUTPUT_TOKENS'),
         schemaName: ACTIVITY_SUMMARY_SCHEMA_NAME,
         schema: ACTIVITY_SUMMARY_JSON_SCHEMA,
@@ -122,16 +118,21 @@ export class AiActivitySummaryService {
         : new BadGatewayException('The AI provider request failed');
     }
 
-    // Tokens were spent even if the output turns out to be unusable.
-    if (result.usage) {
-      await this.usageService.record({
-        organizationId,
-        userId,
-        feature: AiUsageFeature.ACTIVITY_SUMMARY,
-        model,
-        usage: result.usage,
-      });
-    }
+    // Tokens were spent even if the output turns out to be unusable. Estimate
+    // them when the provider reports none.
+    await this.usageService.record({
+      organizationId,
+      userId,
+      feature: AiUsageFeature.ACTIVITY_SUMMARY,
+      model,
+      usage:
+        result.usage ??
+        estimateTokenUsage(
+          ACTIVITY_SUMMARY_INSTRUCTIONS.length + userContent.length,
+          result.text.length,
+        ),
+      ...(result.usage === null && { estimated: true as const }),
+    });
 
     const content = result.truncated ? null : parseActivitySummary(result.text);
     if (!content) {
