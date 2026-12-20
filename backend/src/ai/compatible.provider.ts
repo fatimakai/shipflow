@@ -1,5 +1,9 @@
 import OpenAI from 'openai';
-import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
+import type {
+  ChatCompletionChunk,
+  ChatCompletionMessageParam,
+} from 'openai/resources/chat/completions';
+import type { Stream } from 'openai/streaming';
 import {
   AiProviderError,
   type AiJsonRequest,
@@ -51,6 +55,11 @@ function isUnsupportedFormat(error: AiProviderError): boolean {
   );
 }
 
+/** A 400/422 on a streaming request that carried `stream_options`. */
+function isStreamOptionsRejection(error: AiProviderError): boolean {
+  return error.providerStatus === 400 || error.providerStatus === 422;
+}
+
 /** Models without a JSON mode often wrap the object in a markdown fence. */
 function stripJsonFences(text: string): string {
   const match = /^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$/i.exec(text);
@@ -72,23 +81,46 @@ function toMessages(
  */
 export class CompatibleProvider implements AiProvider {
   private jsonModeIndex = 0;
+  private streamOptionsSupported = true;
 
   constructor(private readonly client: OpenAI) {}
 
-  async *streamText(request: AiStreamRequest): AsyncGenerator<AiStreamEvent> {
-    try {
-      const stream = await this.client.chat.completions.create(
+  /**
+   * Opens the stream asking for usage. A server that rejects `stream_options`
+   * with 400/422 gets one retry without it, and later calls skip the option.
+   * That server then reports no usage, so the caller falls back to estimating.
+   */
+  private async openStream(
+    request: AiStreamRequest,
+  ): Promise<Stream<ChatCompletionChunk>> {
+    const open = (includeUsage: boolean) =>
+      this.client.chat.completions.create(
         {
           model: request.model,
           messages: toMessages(request, request.instructions),
           max_tokens: request.maxOutputTokens,
           stream: true,
-          // Usage arrives in a final chunk after the last choice. Servers that
-          // ignore the option simply never send it, which is handled below.
-          stream_options: { include_usage: true },
+          ...(includeUsage && { stream_options: { include_usage: true } }),
         },
         { signal: request.signal },
       );
+
+    if (!this.streamOptionsSupported) return open(false);
+
+    try {
+      return await open(true);
+    } catch (error) {
+      const failure = toProviderError(error);
+      if (!isStreamOptionsRejection(failure)) throw failure;
+      const stream = await open(false);
+      this.streamOptionsSupported = false;
+      return stream;
+    }
+  }
+
+  async *streamText(request: AiStreamRequest): AsyncGenerator<AiStreamEvent> {
+    try {
+      const stream = await this.openStream(request);
 
       let finishReason: string | null = null;
       let usage: AiTokenUsage | null = null;

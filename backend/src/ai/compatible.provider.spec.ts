@@ -145,6 +145,80 @@ describe('CompatibleProvider streaming', () => {
   });
 });
 
+describe('CompatibleProvider stream_options fallback', () => {
+  function rejection(status: number): Error {
+    return OpenAI.APIError.generate(
+      status,
+      { error: 'rejected' },
+      'rejected',
+      new Headers(),
+    );
+  }
+
+  function hasStreamOptions(create: jest.Mock, call: number): boolean {
+    const body = (create.mock.calls[call] as [Record<string, unknown>])[0];
+    return 'stream_options' in body;
+  }
+
+  it.each([400, 422])(
+    'retries once without stream_options after a %s and remembers it',
+    async (status) => {
+      const create = jest
+        .fn()
+        .mockRejectedValueOnce(rejection(status))
+        .mockImplementation(() =>
+          Promise.resolve(chunksOf([delta('Hi'), finish('stop')])),
+        );
+      const provider = providerWith(create);
+
+      const first = await collect(provider.streamText(streamRequest));
+      const second = await collect(provider.streamText(streamRequest));
+
+      expect(first.at(-1)).toEqual({
+        type: 'completed',
+        usage: null,
+        truncated: false,
+      });
+      expect(second.at(-1)).toMatchObject({ type: 'completed', usage: null });
+      // Rejected with the option, retried without, then no option at all.
+      expect(create).toHaveBeenCalledTimes(3);
+      expect([0, 1, 2].map((call) => hasStreamOptions(create, call))).toEqual([
+        true,
+        false,
+        false,
+      ]);
+    },
+  );
+
+  it('does not retry on other failures', async () => {
+    const create = jest.fn().mockRejectedValue(rejection(429));
+
+    await expect(
+      collect(providerWith(create).streamText(streamRequest)),
+    ).rejects.toMatchObject({ providerStatus: 429 });
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps asking for usage when the retry fails too', async () => {
+    const create = jest
+      .fn()
+      .mockRejectedValueOnce(rejection(400))
+      .mockRejectedValueOnce(rejection(400))
+      .mockImplementation(() =>
+        Promise.resolve(chunksOf([delta('Hi'), finish('stop')])),
+      );
+    const provider = providerWith(create);
+
+    await expect(
+      collect(provider.streamText(streamRequest)),
+    ).rejects.toMatchObject({ providerStatus: 400 });
+    await collect(provider.streamText(streamRequest));
+
+    // The option was not blamed for a failure that happened without it.
+    expect(hasStreamOptions(create, 2)).toBe(true);
+  });
+});
+
 interface SentBody {
   response_format?: { type: string };
   messages: { content: string }[];
