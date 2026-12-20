@@ -35,6 +35,28 @@ function toProviderError(error: unknown): AiProviderError {
   );
 }
 
+type JsonMode = 'json_schema' | 'json_object' | 'prompt';
+const JSON_MODES: readonly JsonMode[] = [
+  'json_schema',
+  'json_object',
+  'prompt',
+];
+
+/** A 4xx that says the request shape was refused, not that the call failed. */
+function isUnsupportedFormat(error: AiProviderError): boolean {
+  return (
+    error.providerStatus === 400 ||
+    error.providerStatus === 404 ||
+    error.providerStatus === 422
+  );
+}
+
+/** Models without a JSON mode often wrap the object in a markdown fence. */
+function stripJsonFences(text: string): string {
+  const match = /^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$/i.exec(text);
+  return match ? match[1] : text;
+}
+
 function toMessages(
   request: AiStreamRequest,
   instructions: string,
@@ -49,7 +71,9 @@ function toMessages(
  * `response_format`.
  */
 export class CompatibleProvider implements AiProvider {
-  constructor(protected readonly client: OpenAI) {}
+  private jsonModeIndex = 0;
+
+  constructor(private readonly client: OpenAI) {}
 
   async *streamText(request: AiStreamRequest): AsyncGenerator<AiStreamEvent> {
     try {
@@ -92,34 +116,74 @@ export class CompatibleProvider implements AiProvider {
     }
   }
 
+  /**
+   * Structured output, using the strongest mode the server accepts: strict
+   * `json_schema`, then `json_object`, then a plain prompt asking for JSON. A
+   * 4xx rejection of one mode moves to the next, and the working mode is
+   * remembered so later calls do not repeat the failed attempts. The caller
+   * still validates the result, so a weaker mode only risks a 502 downstream.
+   */
   async generateJson(request: AiJsonRequest): Promise<AiJsonResult> {
-    try {
-      const response = await this.client.chat.completions.create(
-        {
-          model: request.model,
-          messages: toMessages(request, request.instructions),
-          max_tokens: request.maxOutputTokens,
+    let lastError: AiProviderError | undefined;
+
+    for (
+      let index = this.jsonModeIndex;
+      index < JSON_MODES.length;
+      index += 1
+    ) {
+      const mode = JSON_MODES[index];
+      try {
+        const result = await this.requestJson(request, mode);
+        this.jsonModeIndex = index;
+        return result;
+      } catch (error) {
+        lastError = toProviderError(error);
+        if (!isUnsupportedFormat(lastError)) throw lastError;
+      }
+    }
+
+    throw lastError ?? new AiProviderError('No JSON mode available');
+  }
+
+  private async requestJson(
+    request: AiJsonRequest,
+    mode: JsonMode,
+  ): Promise<AiJsonResult> {
+    const instructions =
+      mode === 'json_schema'
+        ? request.instructions
+        : `${request.instructions} Respond with a single JSON object and ` +
+          'nothing else (no markdown, no commentary). It must match this ' +
+          `JSON Schema: ${JSON.stringify(request.schema)}`;
+
+    const response = await this.client.chat.completions.create(
+      {
+        model: request.model,
+        messages: toMessages(request, instructions),
+        max_tokens: request.maxOutputTokens,
+        ...(mode === 'json_schema' && {
           response_format: {
-            type: 'json_schema',
+            type: 'json_schema' as const,
             json_schema: {
               name: request.schemaName,
               schema: request.schema,
               strict: true,
             },
           },
-        },
-        { signal: request.signal },
-      );
+        }),
+        ...(mode === 'json_object' && {
+          response_format: { type: 'json_object' as const },
+        }),
+      },
+      { signal: request.signal },
+    );
 
-      const choice = response.choices[0] as
-        (typeof response.choices)[number] | undefined;
-      return {
-        text: choice?.message?.content ?? '',
-        usage: usageOf(response.usage),
-        truncated: choice?.finish_reason === 'length',
-      };
-    } catch (error) {
-      throw toProviderError(error);
-    }
+    const choice = response.choices[0] as
+      (typeof response.choices)[number] | undefined;
+    return {
+      text: stripJsonFences(choice?.message?.content ?? ''),
+      usage: usageOf(response.usage),
+      truncated: choice?.finish_reason === 'length',
+    };
   }
 }

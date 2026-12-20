@@ -1,4 +1,4 @@
-import type OpenAI from 'openai';
+import OpenAI from 'openai';
 import { AiProviderError, type AiStreamEvent } from './ai.types';
 import { CompatibleProvider } from './compatible.provider';
 
@@ -142,5 +142,97 @@ describe('CompatibleProvider streaming', () => {
 
     expect(failure).toBeInstanceOf(AiProviderError);
     expect((failure as AiProviderError).message).not.toContain('secret');
+  });
+});
+
+interface SentBody {
+  response_format?: { type: string };
+  messages: { content: string }[];
+}
+
+function sentBody(create: jest.Mock, call: number): SentBody {
+  return (create.mock.calls[call] as [SentBody])[0];
+}
+
+describe('CompatibleProvider structured output', () => {
+  const jsonRequest = {
+    ...streamRequest,
+    schemaName: 'summary',
+    schema: { type: 'object' },
+  };
+
+  function reply(content: string, extra: Record<string, unknown> = {}) {
+    return {
+      choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 5, completion_tokens: 2 },
+      ...extra,
+    };
+  }
+
+  function rejection(status: number): Error {
+    return OpenAI.APIError.generate(
+      status,
+      { error: 'rejected' },
+      'rejected',
+      new Headers(),
+    );
+  }
+
+  it('uses strict json_schema when the server accepts it', async () => {
+    const create = jest.fn().mockResolvedValue(reply('{"a":1}'));
+
+    const result = await providerWith(create).generateJson(jsonRequest);
+
+    expect(result).toEqual({
+      text: '{"a":1}',
+      usage: { inputTokens: 5, outputTokens: 2 },
+      truncated: false,
+    });
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(sentBody(create, 0).response_format).toMatchObject({
+      type: 'json_schema',
+      json_schema: { name: 'summary', strict: true },
+    });
+  });
+
+  it('falls back to json_object, then to a plain prompt, and remembers the mode', async () => {
+    const create = jest
+      .fn()
+      .mockRejectedValueOnce(rejection(400))
+      .mockRejectedValueOnce(rejection(400))
+      .mockResolvedValue(reply('```json\n{"a":1}\n```'));
+    const provider = providerWith(create);
+
+    const first = await provider.generateJson(jsonRequest);
+    const second = await provider.generateJson(jsonRequest);
+
+    expect(first.text).toBe('{"a":1}');
+    expect(second.text).toBe('{"a":1}');
+    // Two rejected attempts, one success, then a direct call in "prompt" mode.
+    expect(create).toHaveBeenCalledTimes(4);
+    const modes = [0, 1, 2, 3].map(
+      (call) => sentBody(create, call).response_format?.type,
+    );
+    expect(modes).toEqual(['json_schema', 'json_object', undefined, undefined]);
+    expect(sentBody(create, 2).messages[0].content).toContain('JSON Schema');
+  });
+
+  it('does not fall back on rate limits or server errors', async () => {
+    const create = jest.fn().mockRejectedValue(rejection(429));
+
+    await expect(
+      providerWith(create).generateJson(jsonRequest),
+    ).rejects.toMatchObject({ providerStatus: 429 });
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports truncation and missing usage', async () => {
+    const create = jest.fn().mockResolvedValue({
+      choices: [{ message: { content: '{"a"' }, finish_reason: 'length' }],
+    });
+
+    const result = await providerWith(create).generateJson(jsonRequest);
+
+    expect(result).toEqual({ text: '{"a"', usage: null, truncated: true });
   });
 });
