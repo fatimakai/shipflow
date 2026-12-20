@@ -19,6 +19,7 @@ import { UnavailableInPublicDemo } from '../config/public-demo.decorator';
 import { FILE_MAX_SIZE_BYTES } from './file.constants';
 import { SignedFileRequestQueryDto } from './dto/file-request.dto';
 import { FilesService } from './files.service';
+import { GuestAccess } from '../auth/guest-access.decorator';
 
 interface MemoryUpload {
   buffer: Buffer;
@@ -28,6 +29,7 @@ interface MemoryUpload {
 
 @ApiExcludeController()
 @UnavailableInPublicDemo()
+@GuestAccess('public')
 @Controller({ path: 'file-content', version: API_VERSION })
 export class LocalFileContentController {
   constructor(private readonly files: FilesService) {}

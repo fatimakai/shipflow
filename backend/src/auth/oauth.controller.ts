@@ -15,6 +15,7 @@ import { EnvironmentVariables } from '../config/env.validation';
 import { AuthService } from './auth.service';
 import type { ClientContext, OAuthProfile } from './auth.types';
 import { GitHubOAuthGuard, GoogleOAuthGuard } from './oauth.guard';
+import { GuestAccess } from './guest-access.decorator';
 
 interface OAuthRequest extends Request {
   user: OAuthProfile;
@@ -22,6 +23,7 @@ interface OAuthRequest extends Request {
 
 @ApiTags('Authentication')
 @ApiStandardErrors()
+@GuestAccess('public')
 @Controller({ path: 'auth/oauth', version: API_VERSION })
 export class OAuthController {
   constructor(

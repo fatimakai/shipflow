@@ -30,6 +30,7 @@ import {
   CheckoutSessionResponseDto,
   PortalSessionResponseDto,
 } from './dto/billing-response.dto';
+import { GuestAccess } from '../auth/guest-access.decorator';
 
 @ApiTags('Billing')
 @Controller({ path: 'billing/plans', version: API_VERSION })
@@ -37,6 +38,7 @@ export class BillingPlansController {
   constructor(private readonly billingService: BillingService) {}
 
   @Get()
+  @GuestAccess('public')
   @ApiOperation({ summary: 'List the active application billing plans' })
   @ApiOkResponse({ type: BillingPlanListResponseDto })
   listPlans(): Promise<BillingPlanListResponseDto> {
@@ -59,6 +61,7 @@ export class OrganizationBillingController {
   constructor(private readonly billingService: BillingService) {}
 
   @Get()
+  @GuestAccess('allow')
   @RequireOrganizationCapabilities(Capability.BILLING_READ)
   @ApiOperation({ summary: 'Get organization billing and entitlement state' })
   @ApiOkResponse({ type: BillingStateResponseDto })
@@ -69,6 +72,7 @@ export class OrganizationBillingController {
   }
 
   @Post('checkout-session')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.BILLING_CHECKOUT_CREATED,
     organization: { source: 'param', key: 'organizationId' },
@@ -86,6 +90,7 @@ export class OrganizationBillingController {
   }
 
   @Post('portal-session')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.BILLING_PORTAL_CREATED,
     organization: { source: 'param', key: 'organizationId' },

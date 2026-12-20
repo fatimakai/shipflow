@@ -38,6 +38,7 @@ import {
   NotificationUnreadCountResponseDto,
 } from './dto/notification-response.dto';
 import { NotificationsService } from './notifications.service';
+import { GuestAccess } from '../auth/guest-access.decorator';
 
 @ApiTags('Notifications')
 @ApiBearerAuth('access-token')
@@ -49,6 +50,7 @@ export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
   @Get()
+  @GuestAccess('allow')
   @ApiOperation({ summary: 'List notifications for the current user' })
   @ApiOkResponse({ type: NotificationListResponseDto })
   list(
@@ -59,6 +61,7 @@ export class NotificationsController {
   }
 
   @Get('unread-count')
+  @GuestAccess('allow')
   @ApiOperation({ summary: 'Count unread notifications for the current user' })
   @ApiOkResponse({ type: NotificationUnreadCountResponseDto })
   unreadCount(
@@ -69,6 +72,7 @@ export class NotificationsController {
   }
 
   @Patch(':notificationId/read')
+  @GuestAccess('deny')
   @ApiOperation({ summary: 'Mark one notification as read' })
   @ApiOkResponse({ type: NotificationResponseDto })
   @ApiNotFoundResponse({ type: ApiErrorResponseDto })
@@ -80,6 +84,7 @@ export class NotificationsController {
   }
 
   @Post('mark-all-read')
+  @GuestAccess('deny')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Mark current notifications as read' })
   @ApiOkResponse({ type: NotificationMarkAllReadResponseDto })
@@ -91,6 +96,7 @@ export class NotificationsController {
   }
 
   @Get('preferences')
+  @GuestAccess('allow')
   @ApiOperation({ summary: 'Get notification preferences' })
   @ApiOkResponse({ type: NotificationPreferenceResponseDto })
   getPreferences(
@@ -100,6 +106,7 @@ export class NotificationsController {
   }
 
   @Patch('preferences')
+  @GuestAccess('deny')
   @ApiOperation({ summary: 'Update optional notification preferences' })
   @ApiOkResponse({ type: NotificationPreferenceResponseDto })
   updatePreferences(

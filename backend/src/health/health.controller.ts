@@ -13,9 +13,11 @@ import {
   ReadinessResponseDto,
 } from './dto/health-response.dto';
 import { HealthService } from './health.service';
+import { GuestAccess } from '../auth/guest-access.decorator';
 
 @ApiTags('Health')
 @ApiStandardErrors()
+@GuestAccess('public')
 @Controller({ path: 'health', version: API_VERSION })
 export class HealthController {
   constructor(private readonly healthService: HealthService) {}

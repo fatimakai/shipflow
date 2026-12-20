@@ -51,6 +51,7 @@ import {
   TokenDto,
   UpdateProfileDto,
 } from './dto/auth-request.dto';
+import { GuestAccess } from './guest-access.decorator';
 
 @ApiTags('Authentication')
 @ApiStandardErrors()
@@ -63,6 +64,7 @@ export class AuthController {
   ) {}
 
   @Post('register')
+  @GuestAccess('public')
   @UnavailableInPublicDemo()
   @Audit({
     eventType: AuditEvent.AUTH_REGISTERED,
@@ -94,6 +96,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @GuestAccess('public')
   @Audit({
     eventType: AuditEvent.AUTH_LOGIN,
     actor: 'response-user',
@@ -135,6 +138,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @GuestAccess('public')
   @HttpCode(HttpStatus.OK)
   @UseGuards(CookieOriginGuard)
   @Throttle({ default: { limit: 20, ttl: minutes(1) } })
@@ -166,6 +170,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @GuestAccess('public')
   @Audit({ eventType: AuditEvent.AUTH_LOGOUT, actor: 'anonymous' })
   @HttpCode(HttpStatus.OK)
   @UseGuards(CookieOriginGuard)
@@ -183,6 +188,7 @@ export class AuthController {
   }
 
   @Post('logout-all')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.AUTH_LOGOUT_ALL,
     target: { type: 'user', source: 'request-user' },
@@ -204,6 +210,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @GuestAccess('allow')
   @UseGuards(AccessTokenGuard)
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Return the current authenticated user' })
@@ -214,6 +221,7 @@ export class AuthController {
   }
 
   @Patch('me')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.AUTH_PROFILE_UPDATED,
     target: { type: 'user', source: 'request-user' },
@@ -231,6 +239,7 @@ export class AuthController {
   }
 
   @Post('email-verification/request')
+  @GuestAccess('deny')
   @UnavailableInPublicDemo()
   @Audit({
     eventType: AuditEvent.AUTH_EMAIL_VERIFICATION_REQUESTED,
@@ -249,6 +258,7 @@ export class AuthController {
   }
 
   @Post('email-verification/confirm')
+  @GuestAccess('public')
   @UnavailableInPublicDemo()
   @Audit({
     eventType: AuditEvent.AUTH_EMAIL_VERIFICATION_COMPLETED,
@@ -263,6 +273,7 @@ export class AuthController {
   }
 
   @Post('password/forgot')
+  @GuestAccess('public')
   @UnavailableInPublicDemo()
   @Audit({
     eventType: AuditEvent.AUTH_PASSWORD_RESET_REQUESTED,
@@ -279,6 +290,7 @@ export class AuthController {
   }
 
   @Post('password/reset')
+  @GuestAccess('public')
   @UnavailableInPublicDemo()
   @Audit({
     eventType: AuditEvent.AUTH_PASSWORD_RESET_COMPLETED,

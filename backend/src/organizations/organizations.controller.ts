@@ -57,6 +57,7 @@ import {
   OrganizationResponseDto,
 } from './dto/organization-response.dto';
 import { OrganizationsService } from './organizations.service';
+import { GuestAccess } from '../auth/guest-access.decorator';
 
 @ApiTags('Organizations')
 @ApiBearerAuth('access-token')
@@ -70,6 +71,7 @@ export class OrganizationsController {
   constructor(private readonly organizationsService: OrganizationsService) {}
 
   @Post()
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.ORGANIZATION_CREATED,
     organization: { source: 'response', key: 'id' },
@@ -86,6 +88,7 @@ export class OrganizationsController {
   }
 
   @Get()
+  @GuestAccess('allow')
   @ApiOperation({ summary: 'List organizations for the current user' })
   @ApiOkResponse({ type: OrganizationListResponseDto })
   listOrganizations(
@@ -96,6 +99,7 @@ export class OrganizationsController {
   }
 
   @Get(':organizationId')
+  @GuestAccess('allow')
   @RequireOrganizationCapabilities(Capability.ORGANIZATION_READ)
   @ApiOperation({ summary: 'Get an organization in the current user context' })
   @ApiOkResponse({ type: OrganizationResponseDto })
@@ -107,6 +111,7 @@ export class OrganizationsController {
   }
 
   @Patch(':organizationId')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.ORGANIZATION_UPDATED,
     organization: { source: 'param', key: 'organizationId' },
@@ -123,6 +128,7 @@ export class OrganizationsController {
   }
 
   @Delete(':organizationId')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.ORGANIZATION_DELETED,
     severity: AuditSeverity.CRITICAL,
@@ -140,6 +146,7 @@ export class OrganizationsController {
   }
 
   @Post(':organizationId/invitations')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.ORGANIZATION_INVITATION_CREATED,
     organization: { source: 'param', key: 'organizationId' },
@@ -158,6 +165,7 @@ export class OrganizationsController {
   }
 
   @Get(':organizationId/invitations')
+  @GuestAccess('deny')
   @RequireOrganizationCapabilities(Capability.INVITATION_READ)
   @ApiOperation({ summary: 'List organization invitations' })
   @ApiOkResponse({ type: InvitationListResponseDto })
@@ -169,6 +177,7 @@ export class OrganizationsController {
   }
 
   @Post(':organizationId/invitations/:invitationId/resend')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.ORGANIZATION_INVITATION_RESENT,
     organization: { source: 'param', key: 'organizationId' },
@@ -191,6 +200,7 @@ export class OrganizationsController {
   }
 
   @Delete(':organizationId/invitations/:invitationId')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.ORGANIZATION_INVITATION_REVOKED,
     organization: { source: 'param', key: 'organizationId' },
@@ -208,6 +218,7 @@ export class OrganizationsController {
   }
 
   @Get(':organizationId/members')
+  @GuestAccess('allow')
   @RequireOrganizationCapabilities(Capability.MEMBERSHIP_READ)
   @ApiOperation({ summary: 'List organization members' })
   @ApiOkResponse({ type: MembershipListResponseDto })
@@ -219,6 +230,7 @@ export class OrganizationsController {
   }
 
   @Patch(':organizationId/members/:membershipId')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.ORGANIZATION_MEMBER_ROLE_CHANGED,
     severity: AuditSeverity.WARNING,
@@ -241,6 +253,7 @@ export class OrganizationsController {
   }
 
   @Delete(':organizationId/members/:membershipId')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.ORGANIZATION_MEMBER_REMOVED,
     severity: AuditSeverity.WARNING,
@@ -259,6 +272,7 @@ export class OrganizationsController {
   }
 
   @Post(':organizationId/leave')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.ORGANIZATION_MEMBER_LEFT,
     organization: { source: 'param', key: 'organizationId' },
@@ -275,6 +289,7 @@ export class OrganizationsController {
   }
 
   @Post(':organizationId/ownership-transfer')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.ORGANIZATION_OWNERSHIP_TRANSFERRED,
     severity: AuditSeverity.CRITICAL,
