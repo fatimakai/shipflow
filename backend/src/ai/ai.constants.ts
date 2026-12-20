@@ -8,6 +8,9 @@ export const AI_MESSAGE_ABSOLUTE_MAX_CHARS = 20000;
 
 export const AI_CONVERSATION_TITLE_MAX_CHARS = 80;
 
+/** Rough size of a token, used only when a provider reports no usage. */
+export const AI_ESTIMATED_CHARS_PER_TOKEN = 4;
+
 export const AI_CHAT_RATE_LIMIT = { limit: 10, ttlMs: 60 * 1000 } as const;
 
 export const AI_CHAT_INSTRUCTIONS = [

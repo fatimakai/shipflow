@@ -22,7 +22,7 @@ import {
   AI_PROVIDER,
 } from './ai.constants';
 import { requireAiProvider } from './ai.providers';
-import { AiUsageService } from './ai-usage.service';
+import { AiUsageService, estimateTokenUsage } from './ai-usage.service';
 import { AiChatRequestDto } from './dto/chat-request.dto';
 import {
   AiProviderError,
@@ -148,7 +148,11 @@ export class AiChatService {
     let truncated = false;
     let completed = false;
     let failure: unknown;
-    const model = this.config.getOrThrow<string>('OPENAI_MODEL');
+    const model = this.config.getOrThrow<string>('AI_MODEL');
+    const inputChars =
+      AI_CHAT_INSTRUCTIONS.length +
+      message.length +
+      history.reduce((sum, entry) => sum + entry.content.length, 0);
 
     try {
       for await (const event of provider.streamText({
@@ -175,14 +179,21 @@ export class AiChatService {
     } finally {
       // Also runs when the consumer stops early (client disconnect).
       await this.saveAssistantMessage(conversationId, text, completed);
-      if (usage) {
+      // Some providers report no usage; estimate it so the budgets still
+      // count the call. A call that produced nothing is not counted.
+      const hadOutput = completed || text.length > 0;
+      const recorded =
+        usage ??
+        (hadOutput ? estimateTokenUsage(inputChars, text.length) : null);
+      if (recorded) {
         await this.usageService.record({
           organizationId,
           userId,
           conversationId,
           feature: AiUsageFeature.CHAT,
           model,
-          usage,
+          usage: recorded,
+          ...(usage === null && { estimated: true as const }),
         });
       }
     }

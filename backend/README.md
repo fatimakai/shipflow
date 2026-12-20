@@ -110,12 +110,18 @@ backup, and restore workflows.
 | `S3_BUCKET`                         | None                      | Required private production bucket                                  |
 | `S3_ENDPOINT`                       | None                      | Optional S3-compatible endpoint for controlled environments         |
 | `S3_FORCE_PATH_STYLE`               | `false`                   | Enables path-style addressing for compatible test services          |
-| `OPENAI_API_KEY`                    | None                      | Enables the AI assistant; keep it in the untracked `.env` only      |
-| `OPENAI_MODEL`                      | `gpt-5.4-mini`            | Model used for chat and activity summaries                          |
+| `AI_ENABLED`                        | `true`                    | `false` turns the AI routes off (`503`) whatever the keys say       |
+| `AI_PROVIDER`                       | `openai`                  | `openai` (Responses API) or `compatible` (chat completions)         |
+| `OPENAI_API_KEY`                    | None                      | Key for `AI_PROVIDER=openai`; keep it in the untracked `.env` only  |
+| `OPENAI_MODEL`                      | `gpt-5.4-mini`            | Model for `openai`; `AI_MODEL` overrides it                         |
+| `AI_BASE_URL`                       | None                      | Required for `compatible`: the server's OpenAI-style base URL       |
+| `AI_API_KEY`                        | None                      | Key for `compatible`; the routes answer `503` without it            |
+| `AI_MODEL`                          | `OPENAI_MODEL`            | Model name; required for `compatible`                               |
 | `AI_REQUEST_TIMEOUT_MS`             | `60000`                   | Deadline for one provider call, including a whole chat stream       |
 | `AI_MAX_OUTPUT_TOKENS`              | `1024`                    | Output cap per request (reasoning models may count thinking here)   |
 | `AI_MAX_INPUT_CHARS`                | `4000`                    | Longest chat message accepted                                       |
 | `AI_DAILY_TOKEN_LIMIT_PER_ORG`      | `100000`                  | Input plus output tokens per organization per UTC day               |
+| `AI_GLOBAL_DAILY_REQUEST_LIMIT`     | `1000`                    | AI calls per UTC day across all organizations (`429` when reached)  |
 
 Application runtime values, including the Prisma connection settings, are
 loaded through `@nestjs/config` and validated with Joi. Invalid application
@@ -385,13 +391,42 @@ protected by the `ai:use` capability (Owner, Admin and Member; not Viewer):
 - `POST /activity-summary` sends only aggregated audit-log counts (event type,
   outcome, severity, count, last time) to the model with a strict JSON schema, and
   validates the reply again before returning it. Invalid output returns `502`.
-- Token counts reported by the provider are stored in `ai_usage`. Once an
-  organization reaches `AI_DAILY_TOKEN_LIMIT_PER_ORG` for the UTC day, requests
-  return `429`. Both routes are rate limited and audited.
-- Without `OPENAI_API_KEY` the routes return `503`. The routes are not blocked in
-  the public demo, so the budget and rate limits are the only guard on spend there.
+- `GET /status` returns `{ "enabled": boolean }`; the frontend hides the
+  Assistant menu item unless it is `true`.
+- Token counts are stored in `ai_usage`. The provider's own counts are used when
+  it sends them; otherwise usage is estimated as characters / 4 (input:
+  instructions, history and message; output: the reply). Once an organization
+  reaches `AI_DAILY_TOKEN_LIMIT_PER_ORG` for the UTC day, requests return `429`.
+  Both routes are rate limited and audited.
+- `AI_GLOBAL_DAILY_REQUEST_LIMIT` caps recorded AI calls across all
+  organizations per UTC day and answers `429` when reached. Calls that failed
+  before producing any output are not recorded, so they are not counted.
+- Without a key for the selected provider, or with `AI_ENABLED=false`, the routes
+  return `503`. The routes are not blocked in the public demo, so set
+  `AI_ENABLED=false` there if the assistant should be off, or rely on the limits
+  above when it is on.
 
-Streams that are cancelled before the provider reports usage are not counted.
+### Provider options
+
+- `AI_PROVIDER=openai` (default): OpenAI through the Responses API, with strict
+  JSON-schema output for the summary.
+- `AI_PROVIDER=compatible`: any server that implements OpenAI-style chat
+  completions, set with `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL`. Streaming
+  asks for usage in the final chunk (`stream_options.include_usage`) and works
+  without it. The activity summary asks for JSON-schema output first, then plain
+  JSON mode, then a prompt that embeds the schema, and moves down when the server
+  rejects a mode with `400`, `404` or `422`; the reply is always validated
+  afterwards and invalid output returns `502`.
+- The compatible provider is covered by unit and e2e tests with a fake client
+  only. It has not been run against a real provider, so whether a particular
+  server accepts these options is UNVERIFIED.
+
+Free provider tiers usually share one quota across all of their users, not only
+this deployment. `AI_GLOBAL_DAILY_REQUEST_LIMIT` counts only this deployment's
+calls and cannot see the provider's real remaining quota. When the provider runs
+out, its error surfaces as `502`. The chars / 4 estimate is a rough guide, not
+billing accuracy.
+
 See [ADR 0016](docs/adr/0016-ai-assistant-phase-1.md).
 
 ## Authorization

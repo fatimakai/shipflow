@@ -36,9 +36,13 @@ and OAuth-state cookies on the Pages host while preserving the backend's cookie
 request checks. The Render API remains the authorization boundary; the Function
 does not authenticate requests or grant access on its behalf.
 
-The AI assistant is not blocked by this profile. It stays off (`503`) until
-`OPENAI_API_KEY` is set as a Render secret; once set, spend is limited only by
-the per-organization daily token budget and route rate limits described in
+The AI assistant is not blocked by this profile. It stays off (`503`) until the
+selected provider's key is set as a Render secret (`OPENAI_API_KEY`, or
+`AI_API_KEY` with `AI_BASE_URL` and `AI_MODEL` for `AI_PROVIDER=compatible`).
+Set `AI_ENABLED=false` to keep it off whatever keys exist; the Assistant menu
+item is then hidden. When it is on, spend is limited by the per-organization
+daily token budget, the deployment-wide `AI_GLOBAL_DAILY_REQUEST_LIMIT` and the
+route rate limits described in
 [ADR 0016](../backend/docs/adr/0016-ai-assistant-phase-1.md).
 
 Do not use this profile for a customer deployment. Switch back to `standard`,

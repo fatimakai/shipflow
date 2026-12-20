@@ -16,6 +16,7 @@ import {
   AiUsageFeature,
 } from '../generated/prisma/enums';
 import { AiChatService } from './ai-chat.service';
+import { AI_CHAT_INSTRUCTIONS } from './ai.constants';
 import type { AiUsageService } from './ai-usage.service';
 import {
   AiProviderError,
@@ -40,7 +41,7 @@ function failWhenAborted(signal: AbortSignal): Promise<never> {
 
 function createConfig(overrides: Record<string, unknown> = {}) {
   const values: Record<string, unknown> = {
-    OPENAI_MODEL: 'test-model',
+    AI_MODEL: 'test-model',
     AI_REQUEST_TIMEOUT_MS: 5000,
     AI_MAX_OUTPUT_TOKENS: 256,
     AI_MAX_INPUT_CHARS: 100,
@@ -176,6 +177,57 @@ describe('AiChatService', () => {
     });
   });
 
+  it('estimates usage from characters when the provider reports none', async () => {
+    const provider = providerFrom(async function* () {
+      await Promise.resolve();
+      yield { type: 'delta', text: 'a'.repeat(40) };
+      yield { type: 'completed', usage: null, truncated: false };
+    });
+    const { service, usage } = build(provider);
+
+    const opened = await service.open(
+      ORG_ID,
+      USER_ID,
+      { message: 'b'.repeat(20) },
+      new AbortController().signal,
+    );
+    const events = await collect(opened.events);
+
+    // The client still sees that the provider reported nothing.
+    expect(events.at(-1)).toMatchObject({ type: 'done', usage: null });
+    // Input: instructions + 20 characters; output: 40 characters / 4.
+    expect(usage.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        usage: {
+          inputTokens: Math.ceil((AI_CHAT_INSTRUCTIONS.length + 20) / 4),
+          outputTokens: 10,
+        },
+        estimated: true,
+      }),
+    );
+  });
+
+  it('does not mark provider-reported usage as estimated', async () => {
+    const provider = providerFrom(async function* () {
+      await Promise.resolve();
+      yield { type: 'delta', text: 'Hi' };
+      yield completed;
+    });
+    const { service, usage } = build(provider);
+
+    const opened = await service.open(
+      ORG_ID,
+      USER_ID,
+      { message: 'Hi' },
+      new AbortController().signal,
+    );
+    await collect(opened.events);
+
+    expect(usage.record).toHaveBeenCalledWith(
+      expect.not.objectContaining({ estimated: true }),
+    );
+  });
+
   it('replays earlier completed messages as context', async () => {
     const prisma = createPrisma();
     prisma.aiMessage.findMany.mockResolvedValue([
@@ -259,7 +311,13 @@ describe('AiChatService', () => {
         status: AiMessageStatus.INCOMPLETE,
       }),
     ]);
-    expect(usage.record).not.toHaveBeenCalled();
+    // The provider reported nothing, but text was produced: it is estimated.
+    expect(usage.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        usage: expect.objectContaining({ outputTokens: 2 }) as unknown,
+        estimated: true,
+      }),
+    );
   });
 
   it('does not leak provider details in the error returned to the client', async () => {
@@ -335,7 +393,12 @@ describe('AiChatService', () => {
         status: AiMessageStatus.INCOMPLETE,
       }),
     ]);
-    expect(usage.record).not.toHaveBeenCalled();
+    expect(usage.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        usage: expect.objectContaining({ outputTokens: 1 }) as unknown,
+        estimated: true,
+      }),
+    );
   });
 
   it('saves the partial answer when the consumer stops iterating early', async () => {

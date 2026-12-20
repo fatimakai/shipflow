@@ -54,7 +54,7 @@ function build(
     record: jest.fn().mockResolvedValue(undefined),
   };
   const values: Record<string, unknown> = {
-    OPENAI_MODEL: 'test-model',
+    AI_MODEL: 'test-model',
     AI_REQUEST_TIMEOUT_MS: timeoutMs,
     AI_MAX_OUTPUT_TOKENS: 300,
   };
@@ -111,6 +111,25 @@ describe('AiActivitySummaryService', () => {
       expect.objectContaining({
         feature: AiUsageFeature.ACTIVITY_SUMMARY,
         usage: { inputTokens: 40, outputTokens: 20 },
+      }),
+    );
+  });
+
+  it('estimates usage when the provider reports none', async () => {
+    const text = JSON.stringify(validSummary);
+    const { service, usage } = build(() =>
+      Promise.resolve({ text, truncated: false, usage: null }),
+    );
+
+    await service.summarize(ORG_ID, USER_ID, 7, signal());
+
+    expect(usage.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        feature: AiUsageFeature.ACTIVITY_SUMMARY,
+        usage: expect.objectContaining({
+          outputTokens: Math.ceil(text.length / 4),
+        }) as unknown,
+        estimated: true,
       }),
     );
   });
