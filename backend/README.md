@@ -347,6 +347,21 @@ deployment. It also blocks password registration, verification, and recovery;
 public account creation uses Google or GitHub OAuth, and invitations return
 single-display shareable links to authorized organization managers.
 
+### Read-only guest access
+
+With `DEPLOYMENT_PROFILE=public-demo` and `DEMO_GUEST_ENABLED=true`, the sign-in
+page offers "View as guest". `POST /api/v1/auth/guest` returns one access token
+(`DEMO_GUEST_TOKEN_TTL_SECONDS`, 30 minutes by default) with no refresh token or
+cookie, limited to eight read routes and the capabilities
+`organization:read`, `membership:read`, `notification:read` and `billing:read`.
+Every other route is denied, and a route without an `@GuestAccess` mark is
+denied too. The endpoint is throttled to 10 requests per minute per client and
+`DEMO_GUEST_DAILY_SESSION_LIMIT` sessions per UTC day; that daily count is held
+in memory, so it resets when the service restarts. The demo workspace is
+created at start-up and left alone on later starts. With the flag off, the
+endpoints answer 404 and guest tokens are rejected. See
+[ADR 0017](docs/adr/0017-guest-demo-access.md).
+
 See the repository-level `docs/deployment.md` for the Render Free, Neon,
 Cloudflare Pages, Stripe, and OAuth demo runbook and the paid upgrade path.
 
