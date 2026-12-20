@@ -4,7 +4,8 @@
 
 Accepted on 2026-12-13 (Phase 1 only: streaming chat and one structured output).
 Amended on 2026-12-20 with a second, OpenAI-compatible provider (see
-"Amendment: provider options"); the text below is updated where it changed.
+"Amendment: provider options"), and again for the Gemini findings (see "Amendment:
+Gemini free tier"); the text below is updated where it changed.
 
 ## Decision
 
@@ -84,3 +85,46 @@ Amended on 2026-12-20 with a second, OpenAI-compatible provider (see
   against it.
 - A global cap on recorded calls is approximate: calls that fail or are
   cancelled before producing output are not counted.
+
+## Amendment: Gemini free tier (2026-12-20)
+
+### Findings
+
+Read from Google's documentation on 2026-12-20. The `ai.google.dev` pages now
+redirect to `aistudio.google.com/docs/{openai,pricing,models,rate-limits}`, and
+none shows a last-updated date.
+
+- Stated: the OpenAI-compatible base URL is
+  `https://generativelanguage.googleapis.com/v1beta/openai/`; OpenAI library
+  support is described as beta; `gemini-3.8-flash` and `gemini-3.6-flash` are
+  "Free of charge" on the free tier and stable on the models page; free-tier
+  content is used to improve Google's products; limits are per project, reset at
+  midnight Pacific time and are not guaranteed.
+- UNVERIFIED: which free models stream through the compatible endpoint; the raw
+  `response_format` shape for JSON-schema output (only an SDK helper is shown);
+  whether `stream_options.include_usage` is accepted and returns usage (only a
+  code example mentions it); and the free-tier request and token limits for text
+  models (shown only in the user's AI Studio dashboard).
+- Part of the pricing page was only available as a summary, so free-tier models
+  other than the ones named above are not relied on.
+
+### Decision
+
+- Do not call Gemini "supported" or "tested". The repository carries a commented
+  `.env.example` example only, and no default changes.
+- `ai:smoke` is the way to verify a provider: it sends one tiny JSON request and
+  one tiny streaming request and reports status, model, usage and a reply
+  preview without printing secrets. A pass for Gemini is what would move these
+  items out of UNVERIFIED.
+- A compatible server that rejects `stream_options` with `400` or `422` gets one
+  retry without it, remembered for later calls. Its usage is then estimated
+  (characters / 4), which is how the budgets and the global request cap keep
+  counting it.
+
+### Consequences
+
+- Free-tier prompts may be used by Google to improve its products, so no real
+  customer data should go through a free-tier key. This matters for the public
+  demo, where `AI_ENABLED=false` remains the safe setting unless the data is
+  known to be fictional.
+- Model names and limits can change without notice; the example may go stale.
