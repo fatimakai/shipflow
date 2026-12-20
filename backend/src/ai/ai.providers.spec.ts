@@ -20,6 +20,18 @@ describe('createAiProvider', () => {
     expect(provider).toBeInstanceOf(OpenAiProvider);
   });
 
+  it('returns null when AI_ENABLED is false, whatever the keys say', () => {
+    const provider = createAiProvider(
+      configWith({
+        AI_ENABLED: false,
+        OPENAI_API_KEY: 'k',
+        AI_REQUEST_TIMEOUT_MS: 1000,
+      }),
+    );
+
+    expect(provider).toBeNull();
+  });
+
   it('returns null for openai without a key, even if compatible settings exist', () => {
     const provider = createAiProvider(
       configWith({

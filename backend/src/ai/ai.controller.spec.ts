@@ -19,7 +19,8 @@ import { PUBLIC_DEMO_UNAVAILABLE } from '../config/public-demo.decorator';
 import { AiActivitySummaryService } from './ai-activity-summary.service';
 import { AiChatService } from './ai-chat.service';
 import { AiController } from './ai.controller';
-import type { ChatStreamEvent } from './ai.types';
+import { AI_PROVIDER } from './ai.constants';
+import type { AiProvider, ChatStreamEvent } from './ai.types';
 
 const ORG_ID = '0192f3a0-0000-7000-8000-000000000001';
 const USER = { id: '0192f3a0-0000-7000-8000-000000000002' };
@@ -28,6 +29,7 @@ describe('AiController', () => {
   let app: INestApplication;
   const chat = { open: jest.fn() };
   const summaries = { summarize: jest.fn() };
+  const provider = {} as AiProvider;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -35,6 +37,7 @@ describe('AiController', () => {
       providers: [
         { provide: AiChatService, useValue: chat },
         { provide: AiActivitySummaryService, useValue: summaries },
+        { provide: AI_PROVIDER, useValue: provider },
       ],
     })
       .overrideGuard(AccessTokenGuard)
@@ -252,8 +255,28 @@ describe('AiController', () => {
       .expect(400);
   });
 
+  describe('status', () => {
+    it('reports the assistant as enabled when a provider is configured', async () => {
+      const response = await request(server())
+        .get(`/api/v1/organizations/${ORG_ID}/ai/status`)
+        .expect(200);
+
+      expect(response.body).toEqual({ enabled: true });
+    });
+
+    it('reports it as disabled when there is no provider', () => {
+      const controller = new AiController(
+        chat as unknown as AiChatService,
+        summaries as unknown as AiActivitySummaryService,
+        null,
+      );
+
+      expect(controller.getStatus()).toEqual({ enabled: false });
+    });
+  });
+
   describe('route policy', () => {
-    it.each(['streamChat', 'summariseActivity'] as const)(
+    it.each(['streamChat', 'summariseActivity', 'getStatus'] as const)(
       'requires the ai:use capability on %s',
       (method) => {
         expect(

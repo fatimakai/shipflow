@@ -116,6 +116,7 @@ export interface EnvironmentVariables {
   S3_BUCKET?: string;
   S3_ENDPOINT?: string;
   S3_FORCE_PATH_STYLE: boolean;
+  AI_ENABLED: boolean;
   AI_PROVIDER: 'openai' | 'compatible';
   OPENAI_API_KEY?: string;
   OPENAI_MODEL: string;
@@ -126,6 +127,7 @@ export interface EnvironmentVariables {
   AI_MAX_OUTPUT_TOKENS: number;
   AI_MAX_INPUT_CHARS: number;
   AI_DAILY_TOKEN_LIMIT_PER_ORG: number;
+  AI_GLOBAL_DAILY_REQUEST_LIMIT: number;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   GOOGLE_CALLBACK_URL: string;
@@ -496,6 +498,8 @@ export const environmentValidationSchema = Joi.object({
   // AI assistant. An empty key leaves the AI endpoints answering 503.
   // AI_PROVIDER=openai uses the OpenAI Responses API (OPENAI_*); "compatible"
   // uses any OpenAI-compatible chat-completions server (AI_BASE_URL/AI_API_KEY).
+  // AI_ENABLED=false switches the feature off whatever the keys say.
+  AI_ENABLED: Joi.boolean().default(true),
   AI_PROVIDER: Joi.string().valid('openai', 'compatible').default('openai'),
   OPENAI_API_KEY: Joi.string().trim().empty('').optional(),
   OPENAI_MODEL: Joi.string().trim().min(1).max(100).default('gpt-5.4-mini'),
@@ -533,6 +537,12 @@ export const environmentValidationSchema = Joi.object({
     .min(1000)
     .max(100000000)
     .default(100000),
+  // Across all organizations; free provider tiers share one quota.
+  AI_GLOBAL_DAILY_REQUEST_LIMIT: Joi.number()
+    .integer()
+    .min(1)
+    .max(10000000)
+    .default(1000),
 
   GOOGLE_CLIENT_ID: Joi.string().trim().empty('').when('DEPLOYMENT_PROFILE', {
     is: 'public-demo',

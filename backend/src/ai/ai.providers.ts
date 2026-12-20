@@ -7,12 +7,14 @@ import { CompatibleProvider } from './compatible.provider';
 import { OpenAiProvider } from './openai.provider';
 
 /**
- * Returns null when the selected provider has no key (or, for "compatible", no
- * base URL), which makes the endpoints answer 503.
+ * Returns null when AI_ENABLED is false, or the selected provider has no key
+ * (or, for "compatible", no base URL), which makes the endpoints answer 503.
  */
 export function createAiProvider(
   config: ConfigService<EnvironmentVariables, true>,
 ): AiProvider | null {
+  if (config.get<boolean | undefined>('AI_ENABLED') === false) return null;
+
   // Retrying would silently multiply cost and defeat the request deadline.
   const clientOptions = {
     maxRetries: 0,

@@ -30,10 +30,35 @@ export class AiUsageService {
   ) {}
 
   /**
-   * Rejects the request once the organization has used its daily token budget.
-   * The check runs before the call, so one response may overshoot the budget.
+   * Rejects the request once the whole deployment has made its daily request
+   * quota, or the organization has used its daily token budget. The checks run
+   * before the call, so one response may overshoot a limit. Only calls that
+   * recorded usage count towards the request quota.
    */
   async assertWithinBudget(organizationId: string): Promise<void> {
+    await this.assertWithinGlobalRequestCap();
+    await this.assertWithinOrganizationBudget(organizationId);
+  }
+
+  private async assertWithinGlobalRequestCap(): Promise<void> {
+    const limit = this.config.getOrThrow<number>(
+      'AI_GLOBAL_DAILY_REQUEST_LIMIT',
+    );
+    const requests = await this.prisma.aiUsage.count({
+      where: { createdAt: { gte: startOfUtcDay(new Date()) } },
+    });
+
+    if (requests >= limit) {
+      throw new HttpException(
+        'The AI assistant has reached its daily request limit; try again tomorrow',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  private async assertWithinOrganizationBudget(
+    organizationId: string,
+  ): Promise<void> {
     const limit = this.config.getOrThrow<number>(
       'AI_DAILY_TOKEN_LIMIT_PER_ORG',
     );

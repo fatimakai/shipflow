@@ -5,13 +5,17 @@ import type { PrismaService } from '../database/prisma.service';
 import { AiUsageFeature } from '../generated/prisma/enums';
 import { AiUsageService } from './ai-usage.service';
 
-function build(sum: {
-  inputTokens: number | null;
-  outputTokens: number | null;
-}) {
+function build(
+  sum: {
+    inputTokens: number | null;
+    outputTokens: number | null;
+  },
+  requestsToday = 0,
+) {
   const prisma = {
     aiUsage: {
       aggregate: jest.fn().mockResolvedValue({ _sum: sum }),
+      count: jest.fn().mockResolvedValue(requestsToday),
       create: jest.fn().mockResolvedValue({}),
     },
   };
@@ -53,6 +57,32 @@ describe('AiUsageService', () => {
       .catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(HttpException);
     expect((failure as HttpException).getStatus()).toBe(429);
+  });
+
+  it('answers 429 once the deployment-wide daily request cap is reached', async () => {
+    const { service, prisma } = build(
+      { inputTokens: 1, outputTokens: 1 },
+      1000,
+    );
+
+    const failure = await service
+      .assertWithinBudget('org-1')
+      .catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(HttpException);
+    expect((failure as HttpException).getStatus()).toBe(429);
+    expect((failure as HttpException).message).toContain('daily request limit');
+    // The request cap is global: it must not be scoped to one organization.
+    expect(prisma.aiUsage.count).toHaveBeenCalledWith({
+      where: { createdAt: { gte: expect.any(Date) as Date } },
+    });
+    expect(prisma.aiUsage.aggregate).not.toHaveBeenCalled();
+  });
+
+  it('allows a request just under the deployment-wide cap', async () => {
+    const { service } = build({ inputTokens: 1, outputTokens: 1 }, 999);
+
+    await expect(service.assertWithinBudget('org-1')).resolves.toBeUndefined();
   });
 
   it('stores the provider-reported counts', async () => {

@@ -1,7 +1,9 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
+  Inject,
   HttpStatus,
   Post,
   Res,
@@ -32,12 +34,14 @@ import { ApiStandardErrors } from '../common/http/decorators/api-standard-errors
 import { SkipRequestTimeout } from '../common/http/skip-request-timeout.decorator';
 import { AiActivitySummaryService } from './ai-activity-summary.service';
 import { AiChatService } from './ai-chat.service';
-import { AI_CHAT_RATE_LIMIT } from './ai.constants';
+import { AI_CHAT_RATE_LIMIT, AI_PROVIDER } from './ai.constants';
+import type { AiProvider } from './ai.types';
 import {
   ActivitySummaryRequestDto,
   ActivitySummaryResponseDto,
 } from './dto/activity-summary.dto';
 import { AiChatRequestDto } from './dto/chat-request.dto';
+import { AiStatusResponseDto } from './dto/ai-status.dto';
 import { SseWriter } from './sse-writer';
 
 @ApiTags('AI')
@@ -52,7 +56,21 @@ export class AiController {
   constructor(
     private readonly chat: AiChatService,
     private readonly summaries: AiActivitySummaryService,
+    @Inject(AI_PROVIDER) private readonly provider: AiProvider | null,
   ) {}
+
+  @Get('status')
+  @RequireOrganizationCapabilities(Capability.AI_USE)
+  @ApiOperation({
+    summary: 'Report whether the AI assistant is available',
+    description:
+      '`enabled` is false when AI_ENABLED is off or the provider is not ' +
+      'configured; the chat and summary routes answer 503 in that case.',
+  })
+  @ApiOkResponse({ type: AiStatusResponseDto })
+  getStatus(): AiStatusResponseDto {
+    return { enabled: this.provider !== null };
+  }
 
   @Post('chat')
   @Audit({

@@ -353,6 +353,8 @@ describe('environmentValidationSchema', () => {
       AI_MAX_OUTPUT_TOKENS: 1024,
       AI_MAX_INPUT_CHARS: 4000,
       AI_DAILY_TOKEN_LIMIT_PER_ORG: 100000,
+      AI_ENABLED: true,
+      AI_GLOBAL_DAILY_REQUEST_LIMIT: 1000,
     });
   });
 
@@ -399,6 +401,19 @@ describe('environmentValidationSchema', () => {
     });
 
     expect(result.error).toBeUndefined();
+  });
+
+  it('accepts AI_ENABLED=false and a custom global request cap', () => {
+    const result = environmentValidationSchema.validate({
+      DATABASE_URL: databaseUrl,
+      AI_ENABLED: 'false',
+      AI_GLOBAL_DAILY_REQUEST_LIMIT: '50',
+    });
+    const env = result.value as EnvironmentVariables;
+
+    expect(result.error).toBeUndefined();
+    expect(env.AI_ENABLED).toBe(false);
+    expect(env.AI_GLOBAL_DAILY_REQUEST_LIMIT).toBe(50);
   });
 
   it('rejects an unknown AI_PROVIDER', () => {
