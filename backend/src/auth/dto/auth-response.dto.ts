@@ -15,6 +15,11 @@ export class AuthUserResponseDto {
 
   @ApiProperty()
   emailVerified!: boolean;
+
+  @ApiProperty({
+    description: 'True only for the read-only public-demo guest',
+  })
+  isGuest!: boolean;
 }
 
 export class AuthResponseDto {
@@ -32,6 +37,11 @@ export class AuthResponseDto {
 
   @ApiProperty({ type: AuthUserResponseDto })
   user!: AuthUserResponseDto;
+}
+
+export class GuestAvailabilityResponseDto {
+  @ApiProperty({ enum: [true], example: true })
+  enabled!: true;
 }
 
 export class MessageResponseDto {

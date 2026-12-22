@@ -75,6 +75,7 @@ export function Sidebar({ isOpen, close }: SidebarProps) {
   const organization = useActiveOrganization()
   const aiAvailable = useAiAvailability(organization)
   const displayName = user ? getUserDisplayName(user) : "ShipFlow user"
+  const isGuest = user?.isGuest === true
 
   const getLinkClass = (item: { name: string; path: string }) => {
     const isActive =
@@ -149,24 +150,26 @@ export function Sidebar({ isOpen, close }: SidebarProps) {
             </div>
           </div>
 
-          <div>
-            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/50">
-              General
-            </p>
-            <div className="space-y-0.5">
-              {generalNav.map((item) => (
-                <NavLink
-                  key={item.name}
-                  to={item.path}
-                  onClick={close}
-                  className={() => getLinkClass(item)}
-                >
-                  <item.icon className="h-4 w-4 shrink-0" />
-                  {item.name}
-                </NavLink>
-              ))}
+          {!isGuest && (
+            <div>
+              <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/50">
+                General
+              </p>
+              <div className="space-y-0.5">
+                {generalNav.map((item) => (
+                  <NavLink
+                    key={item.name}
+                    to={item.path}
+                    onClick={close}
+                    className={() => getLinkClass(item)}
+                  >
+                    <item.icon className="h-4 w-4 shrink-0" />
+                    {item.name}
+                  </NavLink>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {env.isDevelopment && <ApiHealthIndicator />}
@@ -195,8 +198,8 @@ export function Sidebar({ isOpen, close }: SidebarProps) {
             </div>
             <button
               type="button"
-              aria-label="Log out"
-              title="Log out"
+              aria-label={isGuest ? "Exit guest view" : "Log out"}
+              title={isGuest ? "Exit guest view" : "Log out"}
               onClick={() => void signOut().catch(() => undefined)}
               className="rounded-sm p-1.5 text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
             >

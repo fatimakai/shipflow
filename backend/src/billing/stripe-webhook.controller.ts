@@ -13,8 +13,10 @@ import { Audit } from '../audit/audit-event.decorator';
 import { AuditEvent } from '../audit/audit.constants';
 import { API_VERSION } from '../common/http/api.constants';
 import { StripeWebhookService } from './stripe-webhook.service';
+import { GuestAccess } from '../auth/guest-access.decorator';
 
 @ApiExcludeController()
+@GuestAccess('public')
 @Controller({ path: 'webhooks/stripe', version: API_VERSION })
 export class StripeWebhookController {
   constructor(private readonly webhookService: StripeWebhookService) {}

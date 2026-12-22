@@ -14,6 +14,7 @@ import {
 } from './config/env.validation';
 import { PublicDemoGuard } from './config/public-demo.guard';
 import { DatabaseModule } from './database/database.module';
+import { DemoModule } from './demo/demo.module';
 import { EmailModule } from './email/email.module';
 import { FilesModule } from './files/files.module';
 import { HealthModule } from './health/health.module';
@@ -41,6 +42,7 @@ import { OrganizationsModule } from './organizations/organizations.module';
       ],
     }),
     DatabaseModule,
+    DemoModule,
     AiModule,
     AuditModule,
     BillingModule,

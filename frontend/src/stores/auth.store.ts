@@ -7,11 +7,14 @@ export type AuthStatus =
 
 interface AuthState {
   accessToken: string | null
+  /** Set when a guest session ended; shown on the sign-in page. */
+  guestSessionEnded: boolean
   restoreError: string | null
   status: AuthStatus
   user: AuthUserResponseDto | null
   beginRestore: () => void
   clearSession: () => void
+  markGuestSessionEnded: () => void
   setRestoreError: (message: string) => void
   setSession: (authentication: AuthResponseDto) => void
   setUser: (user: AuthUserResponseDto) => void
@@ -19,6 +22,7 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>((set) => ({
   accessToken: null,
+  guestSessionEnded: false,
   restoreError: null,
   status: "restoring",
   user: null,
@@ -30,11 +34,13 @@ export const useAuthStore = create<AuthState>((set) => ({
       status: "unauthenticated",
       user: null,
     }),
+  markGuestSessionEnded: () => set({ guestSessionEnded: true }),
   setRestoreError: (restoreError) =>
     set({ accessToken: null, restoreError, status: "error", user: null }),
   setSession: (authentication) =>
     set({
       accessToken: authentication.accessToken,
+      guestSessionEnded: false,
       restoreError: null,
       status: "authenticated",
       user: authentication.user,

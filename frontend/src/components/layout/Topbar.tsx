@@ -29,6 +29,7 @@ export function Topbar({ openSidebar }: TopbarProps) {
   }
 
   const displayName = getUserDisplayName(user)
+  const isGuest = user.isGuest
   const canReadNotifications = hasOrganizationCapability(
     organization,
     "notification:read"
@@ -86,21 +87,27 @@ export function Topbar({ openSidebar }: TopbarProps) {
               </p>
             </div>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => navigate("/settings/profile")}>
-              <User className="h-4 w-4" />
-              Profile
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate("/settings/password")}>
-              <Settings className="h-4 w-4" />
-              Security
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
+            {!isGuest && (
+              <>
+                <DropdownMenuItem onClick={() => navigate("/settings/profile")}>
+                  <User className="h-4 w-4" />
+                  Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => navigate("/settings/password")}
+                >
+                  <Settings className="h-4 w-4" />
+                  Security
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>
+            )}
             <DropdownMenuItem
               variant="destructive"
               onClick={() => void signOut().catch(() => undefined)}
             >
               <LogOut className="h-4 w-4" />
-              Log out
+              {isGuest ? "Exit guest view" : "Log out"}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

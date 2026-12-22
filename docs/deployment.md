@@ -154,6 +154,38 @@ Before public release, verify that the Render rate limiter still receives a
 useful client address through the extra proxy hop. The Function strips
 caller-supplied forwarding headers to avoid trusting a spoofed address.
 
+`render.yaml` sets `HTTP_TRUST_PROXY_HOPS=1`, which matches one proxy in front
+of the API (Render's). Because the Function removes the forwarding headers and
+makes its own request, the address Render sees is probably the Function's
+outbound Cloudflare address rather than the visitor's, so per-client limits
+(including the guest endpoint's 10 per minute) may be shared between visitors.
+This is read from the code and UNVERIFIED in production: check the value set in
+the Render dashboard, which can differ from `render.yaml`, and test with two
+networks before relying on per-client limits. Do not raise the hop count to
+compensate; trusting more hops than exist lets callers spoof their address.
+
+### Optional: read-only guest access
+
+Guests let a reviewer browse the demo without Google or GitHub. It is off by
+default. To turn it on, set these on Render and redeploy:
+
+| Variable                         | Value                                              |
+| -------------------------------- | -------------------------------------------------- |
+| `DEMO_GUEST_ENABLED`             | `true` (unset or `false` is the kill switch)       |
+| `DEMO_GUEST_TOKEN_TTL_SECONDS`   | Optional, 60 to 3600, default `1800`               |
+| `DEMO_GUEST_DAILY_SESSION_LIMIT` | Optional, default `300` guest sessions per UTC day |
+
+- On the first start with the flag on, the application creates the fictional
+  demo workspace (about 30 inserts). Later starts only read. No scheduled job
+  is added, and a guest visit writes no database rows.
+- The daily limit is counted in memory, so it **resets whenever the service
+  restarts or redeploys** and is not shared between instances.
+- `POST /api/v1/auth/guest` is also throttled to 10 per minute per client; see
+  the proxy note above for how reliable that is behind the Pages Function.
+- Turning the flag off makes the endpoints return 404 and rejects guest tokens
+  that are still unexpired. The seeded rows are left in place.
+- No audit events are seeded and guests cannot read the audit log.
+
 ## 4. Configure Stripe and OAuth
 
 1. Add the deployed Stripe webhook URL and subscribe to the billing events in
@@ -188,8 +220,14 @@ or suspend a free instance, and Neon may scale its compute to zero.
    but not in the pending-invitation list.
 7. Confirm the Files navigation is absent and direct file API requests return 403.
 8. Complete a Stripe test checkout and confirm webhook processing is recorded.
-9. Inspect logs for migrations, database, OAuth, billing, or startup errors
-   without exposing secrets.
+9. If guest access is enabled: open the sign-in page and confirm "View as
+   guest" appears, start a guest session, confirm the read-only banner, the
+   demo organization with its members, billing and notifications, and that
+   Settings and write actions are absent. Confirm a direct write call with the
+   guest token (for example `POST /api/v1/organizations`) returns 403. With the
+   flag off, confirm `GET /api/v1/auth/guest` returns 404 and the button is gone.
+10. Inspect logs for migrations, database, OAuth, billing, or startup errors
+    without exposing secrets.
 
 ## Upgrade path
 

@@ -30,6 +30,17 @@ export function ProtectedRoute() {
   return <Outlet />
 }
 
+/** Routes a read-only guest cannot use: profile, security, invitations. */
+export function GuestBlockedRoute() {
+  const isGuest = useAuthStore((state) => state.user?.isGuest === true)
+
+  if (isGuest) {
+    return <Navigate to="/dashboard" replace />
+  }
+
+  return <Outlet />
+}
+
 export function PublicOnlyRoute() {
   const location = useLocation()
   const status = useAuthStore((state) => state.status)

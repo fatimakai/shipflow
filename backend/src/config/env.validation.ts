@@ -128,6 +128,9 @@ export interface EnvironmentVariables {
   AI_MAX_INPUT_CHARS: number;
   AI_DAILY_TOKEN_LIMIT_PER_ORG: number;
   AI_GLOBAL_DAILY_REQUEST_LIMIT: number;
+  DEMO_GUEST_ENABLED: boolean;
+  DEMO_GUEST_TOKEN_TTL_SECONDS: number;
+  DEMO_GUEST_DAILY_SESSION_LIMIT: number;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   GOOGLE_CALLBACK_URL: string;
@@ -543,6 +546,22 @@ export const environmentValidationSchema = Joi.object({
     .min(1)
     .max(10000000)
     .default(1000),
+
+  // Read-only guest sessions for the public demo. Off by default, and honoured
+  // only when DEPLOYMENT_PROFILE=public-demo; anywhere else the guest endpoints
+  // answer 404 whatever this says.
+  DEMO_GUEST_ENABLED: Joi.boolean().default(false),
+  DEMO_GUEST_TOKEN_TTL_SECONDS: Joi.number()
+    .integer()
+    .min(60)
+    .max(3600)
+    .default(1800),
+  // In memory and per process: it resets whenever the service restarts.
+  DEMO_GUEST_DAILY_SESSION_LIMIT: Joi.number()
+    .integer()
+    .min(1)
+    .max(1000000)
+    .default(300),
 
   GOOGLE_CLIENT_ID: Joi.string().trim().empty('').when('DEPLOYMENT_PROFILE', {
     is: 'public-demo',

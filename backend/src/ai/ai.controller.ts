@@ -43,11 +43,13 @@ import {
 import { AiChatRequestDto } from './dto/chat-request.dto';
 import { AiStatusResponseDto } from './dto/ai-status.dto';
 import { SseWriter } from './sse-writer';
+import { GuestAccess } from '../auth/guest-access.decorator';
 
 @ApiTags('AI')
 @ApiBearerAuth('access-token')
 @ApiStandardErrors()
 @UseGuards(AccessTokenGuard)
+@GuestAccess('deny')
 @Controller({
   path: 'organizations/:organizationId/ai',
   version: API_VERSION,

@@ -28,6 +28,7 @@ import { ApiErrorResponseDto } from '../common/http/dto/api-error-response.dto';
 import { AcceptInvitationDto } from './dto/organization-request.dto';
 import { MembershipResponseDto } from './dto/organization-response.dto';
 import { OrganizationsService } from './organizations.service';
+import { GuestAccess } from '../auth/guest-access.decorator';
 
 @ApiTags('Organization Invitations')
 @ApiBearerAuth('access-token')
@@ -41,6 +42,7 @@ export class InvitationsController {
   constructor(private readonly organizationsService: OrganizationsService) {}
 
   @Post('accept')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.ORGANIZATION_INVITATION_ACCEPTED,
     organization: { source: 'response', key: 'organizationId' },

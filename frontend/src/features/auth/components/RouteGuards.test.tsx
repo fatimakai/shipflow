@@ -39,6 +39,7 @@ describe("PublicOnlyRoute", () => {
         displayName: "Auth User",
         email: "auth@example.com",
         emailVerified: true,
+        isGuest: false,
         id: "11111111-1111-4111-8111-111111111111",
       },
     })

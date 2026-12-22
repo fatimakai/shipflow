@@ -6,6 +6,8 @@ import { useOrganizationStore } from "@/stores/organization.store"
 
 import { authApi } from "./auth-api"
 import { getAuthErrorMessage } from "./auth-errors"
+import { guestApi } from "./guest-api"
+import { isGuestModeRemembered, rememberGuestMode } from "./guest-mode"
 
 let restorePromise: Promise<void> | null = null
 
@@ -14,9 +16,27 @@ export function applyAuthentication(authentication: AuthResponseDto) {
 }
 
 export function clearSessionState() {
+  rememberGuestMode(false)
   useAuthStore.getState().clearSession()
   useOrganizationStore.getState().clearActiveOrganization()
   queryClient.clear()
+}
+
+/**
+ * Starts a read-only guest session. The access token stays in memory only;
+ * the tab remembers just that it is a guest so a reload can ask again.
+ */
+export async function startGuestSession() {
+  const authentication = await guestApi.start()
+
+  rememberGuestMode(true)
+  applyAuthentication(authentication)
+}
+
+/** A guest token cannot be renewed: show the notice and stop. No retry. */
+export function endGuestSession() {
+  clearSessionState()
+  useAuthStore.getState().markGuestSessionEnded()
 }
 
 export function restoreSession() {
@@ -25,6 +45,19 @@ export function restoreSession() {
   }
 
   useAuthStore.getState().beginRestore()
+
+  if (isGuestModeRemembered()) {
+    restorePromise = guestApi
+      .start()
+      .then(applyAuthentication)
+      .catch(endGuestSession)
+      .finally(() => {
+        restorePromise = null
+      })
+
+    return restorePromise
+  }
+
   restorePromise = authApi
     .refresh()
     .then(applyAuthentication)
@@ -48,6 +81,11 @@ export function restoreSession() {
 }
 
 export async function refreshForApiClient() {
+  if (useAuthStore.getState().user?.isGuest) {
+    endGuestSession()
+    return null
+  }
+
   try {
     const authentication = await authApi.refresh()
     applyAuthentication(authentication)
@@ -59,6 +97,12 @@ export async function refreshForApiClient() {
 }
 
 export async function signOut() {
+  if (useAuthStore.getState().user?.isGuest) {
+    // A guest has no refresh session to revoke.
+    clearSessionState()
+    return
+  }
+
   try {
     await authApi.logout()
   } finally {

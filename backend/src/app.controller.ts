@@ -3,9 +3,11 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { API_VERSION } from './common/http/api.constants';
 import { ApiStandardErrors } from './common/http/decorators/api-standard-errors.decorator';
 import { AppService } from './app.service';
+import { GuestAccess } from './auth/guest-access.decorator';
 
 @ApiTags('Application')
 @ApiStandardErrors()
+@GuestAccess('public')
 @Controller({ version: API_VERSION })
 export class AppController {
   constructor(private readonly appService: AppService) {}

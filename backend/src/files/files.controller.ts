@@ -45,12 +45,14 @@ import {
   FileUsageResponseDto,
 } from './dto/file-response.dto';
 import { FilesService } from './files.service';
+import { GuestAccess } from '../auth/guest-access.decorator';
 
 @ApiTags('Files')
 @UnavailableInPublicDemo()
 @ApiBearerAuth('access-token')
 @ApiStandardErrors()
 @UseGuards(AccessTokenGuard)
+@GuestAccess('deny')
 @Controller({
   path: 'organizations/:organizationId/files',
   version: API_VERSION,

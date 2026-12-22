@@ -2,6 +2,7 @@ import { Suspense, useState } from "react"
 import { Outlet } from "react-router-dom"
 
 import { EmailVerificationBanner } from "@/features/auth/components/EmailVerificationBanner"
+import { GuestBanner } from "@/features/auth/components/GuestBanner"
 import { OrganizationBootstrap } from "@/features/organizations/components/OrganizationBootstrap"
 
 import { PageLoading } from "./PageLoading"
@@ -17,6 +18,7 @@ export function AdminLayout() {
         <Sidebar isOpen={isSidebarOpen} close={() => setIsSidebarOpen(false)} />
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <Topbar openSidebar={() => setIsSidebarOpen(true)} />
+          <GuestBanner />
           <EmailVerificationBanner />
           <main className="flex-1 overflow-y-auto p-4 lg:p-8">
             <Suspense fallback={<PageLoading />}>

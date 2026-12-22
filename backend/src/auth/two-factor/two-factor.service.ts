@@ -355,6 +355,7 @@ export class TwoFactorService {
           displayName: challenge.user.displayName,
           avatarUrl: challenge.user.avatarUrl,
           emailVerified: challenge.user.emailVerifiedAt !== null,
+          isGuest: false,
         },
       },
       refreshToken,

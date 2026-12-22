@@ -44,6 +44,7 @@ import {
   TwoFactorStatusResponseDto,
 } from './dto/auth-response.dto';
 import { TwoFactorService } from './two-factor/two-factor.service';
+import { GuestAccess } from './guest-access.decorator';
 
 @ApiTags('Two-factor authentication')
 @ApiStandardErrors()
@@ -55,6 +56,7 @@ export class TwoFactorController {
   ) {}
 
   @Get('status')
+  @GuestAccess('deny')
   @UseGuards(AccessTokenGuard)
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Return two-factor status for the current user' })
@@ -66,6 +68,7 @@ export class TwoFactorController {
   }
 
   @Post('setup')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.TWO_FACTOR_SETUP_STARTED,
     target: { type: 'user', source: 'request-user' },
@@ -84,6 +87,7 @@ export class TwoFactorController {
   }
 
   @Post('setup/confirm')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.TWO_FACTOR_ENABLED,
     severity: AuditSeverity.WARNING,
@@ -108,6 +112,7 @@ export class TwoFactorController {
   }
 
   @Post('backup-codes/regenerate')
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.TWO_FACTOR_BACKUP_CODES_REGENERATED,
     severity: AuditSeverity.WARNING,
@@ -128,6 +133,7 @@ export class TwoFactorController {
   }
 
   @Delete()
+  @GuestAccess('deny')
   @Audit({
     eventType: AuditEvent.TWO_FACTOR_DISABLED,
     severity: AuditSeverity.CRITICAL,
@@ -151,6 +157,7 @@ export class TwoFactorController {
   }
 
   @Post('challenge/verify')
+  @GuestAccess('public')
   @Audit({
     eventType: AuditEvent.TWO_FACTOR_CHALLENGE_VERIFIED,
     actor: 'response-user',

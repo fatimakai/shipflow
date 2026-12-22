@@ -40,6 +40,7 @@ beforeEach(() =>
       displayName: "Test User",
       email: "test@example.com",
       emailVerified: true,
+      isGuest: false,
       id: "99999999-9999-4999-8999-999999999999",
     },
   })
