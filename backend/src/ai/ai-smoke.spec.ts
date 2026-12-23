@@ -5,7 +5,7 @@ import {
   type AiProvider,
   type AiStreamEvent,
 } from './ai.types';
-import { aiSmokeMain, runAiSmoke } from './ai-smoke';
+import { aiSmokeMain, runAiSmoke, runEmbeddingSmoke } from './ai-smoke';
 import { CompatibleProvider } from './compatible.provider';
 
 const SECRET = 'sk-test-secret-value-1234567890';
@@ -204,7 +204,92 @@ describe('runAiSmoke', () => {
   });
 });
 
+describe('runEmbeddingSmoke', () => {
+  /** Vectors along one axis per topic, so related pairs score exactly 1. */
+  const byTopic = (topicOf: (text: string) => number) => ({
+    embed: ({ texts }: { texts: string[] }) =>
+      Promise.resolve(
+        texts.map((text) =>
+          Array.from({ length: 768 }, (_v, i) => (i === topicOf(text) ? 1 : 0)),
+        ),
+      ),
+  });
+  const templates = { query: '{text}', document: '{title} {text}' };
+  const topic = (text: string) =>
+    /release|deploy/i.test(text) ? 0 : /leave|holiday/i.test(text) ? 1 : 2;
+
+  it('prints three related and three unrelated similarities', async () => {
+    const report = await runEmbeddingSmoke({
+      provider: byTopic(topic),
+      model: 'embed-model',
+      templates,
+    });
+    const text = report.lines.join('\n');
+
+    expect(report.ok).toBe(true);
+    expect(text).toContain('PASS  embeddings');
+    expect(text.match(/ related +1\.000/g)).toHaveLength(3);
+    expect(text.match(/unrelated +0\.000/g)).toHaveLength(3);
+  });
+
+  it('fails when unrelated pairs score as high as related ones', async () => {
+    const report = await runEmbeddingSmoke({
+      provider: byTopic(() => 0),
+      model: 'embed-model',
+      templates,
+    });
+
+    expect(report.ok).toBe(false);
+    expect(report.lines.join('\n')).toContain('do not all score above');
+  });
+
+  it('reports a failure by status without any message body', async () => {
+    const report = await runEmbeddingSmoke({
+      provider: {
+        embed: () => Promise.reject(new AiProviderError('NotFoundError', 404)),
+      },
+      model: 'embed-model',
+      templates,
+    });
+
+    expect(report.ok).toBe(false);
+    expect(report.lines.join('\n')).toContain('status: 404');
+  });
+});
+
 describe('aiSmokeMain', () => {
+  it('runs the embedding check only when a model is configured', async () => {
+    const environment = {
+      AI_PROVIDER: 'compatible',
+      AI_BASE_URL: 'https://example.invalid/v1',
+      AI_API_KEY: SECRET,
+      AI_MODEL: 'm',
+    };
+    const run = jest.fn().mockResolvedValue({ ok: true, lines: [] });
+    const runEmbeddings = jest
+      .fn()
+      .mockResolvedValue({ ok: false, lines: ['FAIL  embeddings'] });
+    const lines: string[] = [];
+    const print = (line: string) => lines.push(line);
+
+    await expect(
+      aiSmokeMain(environment, print, run, runEmbeddings),
+    ).resolves.toBe(0);
+    expect(runEmbeddings).not.toHaveBeenCalled();
+    expect(lines.join('\n')).toContain('embeddings check skipped');
+
+    await expect(
+      aiSmokeMain(
+        { ...environment, AI_EMBEDDING_MODEL: 'gemini-embedding-2' },
+        print,
+        run,
+        runEmbeddings,
+      ),
+    ).resolves.toBe(1);
+    expect(runEmbeddings).toHaveBeenCalledTimes(1);
+    expect(lines.join('\n')).not.toContain(SECRET);
+  });
+
   it('fails without a provider key and never echoes environment values', async () => {
     const lines: string[] = [];
 

@@ -128,6 +128,10 @@ export interface EnvironmentVariables {
   AI_MAX_INPUT_CHARS: number;
   AI_DAILY_TOKEN_LIMIT_PER_ORG: number;
   AI_GLOBAL_DAILY_REQUEST_LIMIT: number;
+  AI_EMBEDDING_MODEL?: string;
+  AI_EMBEDDING_DIMENSIONS: number;
+  AI_EMBEDDING_QUERY_TEMPLATE?: string;
+  AI_EMBEDDING_DOCUMENT_TEMPLATE?: string;
   NOTES_MAX_PER_ORG: number;
   NOTES_MAX_TOTAL_BODY_CHARS_PER_ORG: number;
   DEMO_GUEST_ENABLED: boolean;
@@ -553,6 +557,21 @@ export const environmentValidationSchema = Joi.object({
     .min(1)
     .max(10000000)
     .default(1000),
+
+  // Note search. Embeddings are off while no model is named; they use the key
+  // and base URL of AI_PROVIDER. The dimension is fixed by the database column.
+  AI_EMBEDDING_MODEL: Joi.string().trim().empty('').max(100).optional(),
+  AI_EMBEDDING_DIMENSIONS: Joi.number().empty('').valid(768).default(768),
+  AI_EMBEDDING_QUERY_TEMPLATE: Joi.string()
+    .empty('')
+    .max(500)
+    .pattern(/\{text\}/)
+    .optional(),
+  AI_EMBEDDING_DOCUMENT_TEMPLATE: Joi.string()
+    .empty('')
+    .max(500)
+    .pattern(/\{text\}/)
+    .optional(),
 
   // Workspace notes, per organization.
   NOTES_MAX_PER_ORG: Joi.number().integer().min(1).max(10000).default(200),
