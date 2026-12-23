@@ -1,8 +1,20 @@
 import type { ConfigService } from '@nestjs/config';
 import OpenAI from 'openai';
 import type { EnvironmentVariables } from '../config/env.validation';
+import { embeddingTemplates, type EmbeddingTemplates } from './embedding-text';
 import type { EmbeddingProvider } from './embedding.types';
 import { OpenAiEmbeddingProvider } from './openai-embedding.provider';
+
+/** The text templates for `model`, with any overrides from the settings. */
+export function configuredTemplates(
+  config: ConfigService<EnvironmentVariables, true>,
+  model: string,
+): EmbeddingTemplates {
+  return embeddingTemplates(model, {
+    query: config.get<string | undefined>('AI_EMBEDDING_QUERY_TEMPLATE'),
+    document: config.get<string | undefined>('AI_EMBEDDING_DOCUMENT_TEMPLATE'),
+  });
+}
 
 /**
  * Returns null, meaning notes are stored but not indexed, when AI is off, no

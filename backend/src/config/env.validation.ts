@@ -133,6 +133,7 @@ export interface EnvironmentVariables {
   AI_EMBEDDING_QUERY_TEMPLATE?: string;
   AI_EMBEDDING_DOCUMENT_TEMPLATE?: string;
   AI_EMBEDDING_DAILY_TOKEN_LIMIT_PER_ORG: number;
+  AI_RETRIEVAL_MIN_SIMILARITY?: number;
   NOTES_MAX_PER_ORG: number;
   NOTES_MAX_TOTAL_BODY_CHARS_PER_ORG: number;
   DEMO_GUEST_ENABLED: boolean;
@@ -581,6 +582,10 @@ export const environmentValidationSchema = Joi.object({
     .min(100)
     .max(100000000)
     .default(30000),
+
+  // Drops note passages less similar than this to the question. Off when unset:
+  // a useful value depends on the embedding model.
+  AI_RETRIEVAL_MIN_SIMILARITY: Joi.number().empty('').min(-1).max(1).optional(),
 
   // Workspace notes, per organization.
   NOTES_MAX_PER_ORG: Joi.number().integer().min(1).max(10000).default(200),

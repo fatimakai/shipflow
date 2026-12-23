@@ -8,6 +8,8 @@ export const NOTE_EXCERPT_CHARS = 200;
 export const NOTE_CHUNK_CHARS = 1500;
 export const NOTE_CHUNK_OVERLAP_CHARS = 200;
 export const NOTE_EMBED_BATCH_SIZE = 16;
+/** Passages given to the assistant for one question. */
+export const NOTE_RETRIEVAL_TOP_K = 5;
 export const NOTE_INGEST_MAX_ATTEMPTS = 3;
 export const NOTE_INGEST_SWEEP_LIMIT = 500;
 export const NOTE_REINDEX_RATE_LIMIT = { limit: 5, ttlMs: 60000 } as const;

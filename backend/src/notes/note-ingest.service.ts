@@ -9,7 +9,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { AiUsageService, estimateTokenUsage } from '../ai/ai-usage.service';
 import { AiProviderError } from '../ai/ai.types';
-import { embeddingTemplates, formatDocument } from '../ai/embedding-text';
+import { configuredTemplates } from '../ai/embedding.providers';
+import { formatDocument } from '../ai/embedding-text';
 import {
   EMBEDDING_DIMENSIONS,
   EMBEDDING_PROVIDER,
@@ -188,12 +189,7 @@ export class NoteIngestService implements OnApplicationBootstrap {
     title: string,
     contents: string[],
   ): Promise<EmbeddedChunk[]> {
-    const templates = embeddingTemplates(model, {
-      query: this.config.get<string | undefined>('AI_EMBEDDING_QUERY_TEMPLATE'),
-      document: this.config.get<string | undefined>(
-        'AI_EMBEDDING_DOCUMENT_TEMPLATE',
-      ),
-    });
+    const templates = configuredTemplates(this.config, model);
     const timeoutMs = this.config.getOrThrow<number>('AI_REQUEST_TIMEOUT_MS');
     const chunks: EmbeddedChunk[] = [];
 
