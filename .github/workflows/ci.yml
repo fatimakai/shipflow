@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: postgres:18.4
+        image: pgvector/pgvector:0.8.7-pg18-trixie
         env:
           POSTGRES_DB: shipflow_test
           POSTGRES_USER: shipflow

@@ -12,7 +12,10 @@ operational responsibility.
 
 ## Decision
 
-- Use PostgreSQL 18.4 through the official `postgres:18.4` Docker image.
+- Use PostgreSQL 18 through the `pgvector/pgvector:0.8.7-pg18-trixie` image,
+  the official `postgres` image with the pgvector extension added. It replaced
+  `postgres:18.4` on 2026-12-24 ([ADR 0018](0018-workspace-notes-retrieval.md));
+  the Debian release is the same, so existing data volumes keep working.
 - Keep `compose.yaml` in the backend repository while PostgreSQL is the only
   shared local service and is consumed exclusively by the backend.
 - Persist PostgreSQL 18 data at `/var/lib/postgresql`, matching the official

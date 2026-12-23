@@ -32,7 +32,8 @@ The API starts at `http://localhost:3000` with the default environment values.
 
 ## Local Database
 
-Start the PostgreSQL 18.4 development service after Docker Desktop is running:
+Start the PostgreSQL 18 (with pgvector) development service after Docker Desktop
+is running:
 
 ```bash
 docker compose up -d --wait postgres
