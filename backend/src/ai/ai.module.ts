@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { AuthModule } from '../auth/auth.module';
 import { AuthorizationModule } from '../authorization/authorization.module';
 import type { EnvironmentVariables } from '../config/env.validation';
+import { NotesModule } from '../notes/notes.module';
 import { AiActivitySummaryService } from './ai-activity-summary.service';
 import { AiCoreModule } from './ai-core.module';
 import { AiChatService } from './ai-chat.service';
@@ -11,7 +12,7 @@ import { AiController } from './ai.controller';
 import { createAiProvider } from './ai.providers';
 
 @Module({
-  imports: [AiCoreModule, AuthModule, AuthorizationModule],
+  imports: [AiCoreModule, AuthModule, AuthorizationModule, NotesModule],
   controllers: [AiController],
   providers: [
     {

@@ -60,6 +60,13 @@ export class AiProviderError extends Error {
   }
 }
 
+/** A note an answer may cite as [index]. */
+export interface NoteCitation {
+  index: number;
+  noteId: string;
+  title: string;
+}
+
 export type ChatStreamEvent =
   | { type: 'delta'; text: string }
   | {

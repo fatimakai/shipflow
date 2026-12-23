@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsOptional,
   IsString,
   IsUUID,
@@ -33,4 +34,12 @@ export class AiChatRequestDto {
   @IsOptional()
   @IsUUID()
   conversationId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Answer from the organization’s workspace notes, with citations.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  useNotes?: boolean;
 }

@@ -123,6 +123,8 @@ describe('AiController', () => {
       USER.id,
       { message: 'Hi' },
       expect.any(AbortSignal),
+      // The role comes from the request context, which this stub omits.
+      undefined,
     );
   });
 
