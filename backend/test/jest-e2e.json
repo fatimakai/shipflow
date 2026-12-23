@@ -3,6 +3,7 @@
   "rootDir": ".",
   "testEnvironment": "node",
   "testRegex": ".e2e-spec.ts$",
+  "setupFiles": ["<rootDir>/support/no-real-providers.ts"],
   "transform": {
     "^.+\\.(t|j)sx?$": "ts-jest"
   }

@@ -18,6 +18,7 @@ import { DemoModule } from './demo/demo.module';
 import { EmailModule } from './email/email.module';
 import { FilesModule } from './files/files.module';
 import { HealthModule } from './health/health.module';
+import { NotesModule } from './notes/notes.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { OrganizationsModule } from './organizations/organizations.module';
 
@@ -50,6 +51,7 @@ import { OrganizationsModule } from './organizations/organizations.module';
     FilesModule,
     HealthModule,
     AuthModule,
+    NotesModule,
     NotificationsModule,
     OrganizationsModule,
   ],

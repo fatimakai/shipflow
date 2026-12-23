@@ -138,6 +138,21 @@ export type AiMessage = Prisma.AiMessageModel
  */
 export type AiUsage = Prisma.AiUsageModel
 /**
+ * Model Note
+ * 
+ */
+export type Note = Prisma.NoteModel
+/**
+ * Model NoteChunk
+ * The embedding column is read and written with raw SQL only.
+ */
+export type NoteChunk = Prisma.NoteChunkModel
+/**
+ * Model NoteIngestJob
+ * 
+ */
+export type NoteIngestJob = Prisma.NoteIngestJobModel
+/**
  * Model AuditLog
  * 
  */

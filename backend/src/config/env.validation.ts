@@ -128,6 +128,8 @@ export interface EnvironmentVariables {
   AI_MAX_INPUT_CHARS: number;
   AI_DAILY_TOKEN_LIMIT_PER_ORG: number;
   AI_GLOBAL_DAILY_REQUEST_LIMIT: number;
+  NOTES_MAX_PER_ORG: number;
+  NOTES_MAX_TOTAL_BODY_CHARS_PER_ORG: number;
   DEMO_GUEST_ENABLED: boolean;
   DEMO_GUEST_TOKEN_TTL_SECONDS: number;
   DEMO_GUEST_DAILY_SESSION_LIMIT: number;
@@ -501,8 +503,13 @@ export const environmentValidationSchema = Joi.object({
   // AI assistant. An empty key leaves the AI endpoints answering 503.
   // AI_PROVIDER=openai uses the OpenAI Responses API (OPENAI_*); "compatible"
   // uses any OpenAI-compatible chat-completions server (AI_BASE_URL/AI_API_KEY).
-  // AI_ENABLED=false switches the feature off whatever the keys say.
-  AI_ENABLED: Joi.boolean().default(true),
+  // AI_ENABLED=false switches the feature off whatever the keys say. The public
+  // demo defaults to off, and also has workspace notes only when it is true.
+  AI_ENABLED: Joi.boolean().when('DEPLOYMENT_PROFILE', {
+    is: 'public-demo',
+    then: Joi.boolean().default(false),
+    otherwise: Joi.boolean().default(true),
+  }),
   AI_PROVIDER: Joi.string().valid('openai', 'compatible').default('openai'),
   OPENAI_API_KEY: Joi.string().trim().empty('').optional(),
   OPENAI_MODEL: Joi.string().trim().min(1).max(100).default('gpt-5.4-mini'),
@@ -546,6 +553,14 @@ export const environmentValidationSchema = Joi.object({
     .min(1)
     .max(10000000)
     .default(1000),
+
+  // Workspace notes, per organization.
+  NOTES_MAX_PER_ORG: Joi.number().integer().min(1).max(10000).default(200),
+  NOTES_MAX_TOTAL_BODY_CHARS_PER_ORG: Joi.number()
+    .integer()
+    .min(20000)
+    .max(100000000)
+    .default(1000000),
 
   // Read-only guest sessions for the public demo. Off by default, and honoured
   // only when DEPLOYMENT_PROFILE=public-demo; anywhere else the guest endpoints

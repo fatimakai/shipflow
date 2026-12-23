@@ -348,6 +348,42 @@ describe('environmentValidationSchema', () => {
     });
   });
 
+  // Only AI_ENABLED is under test, so other profile requirements may fail.
+  const aiEnabledFor = (profile: string, value?: string): boolean =>
+    (
+      environmentValidationSchema.validate(
+        {
+          DATABASE_URL: databaseUrl,
+          DEPLOYMENT_PROFILE: profile,
+          ...(value !== undefined && { AI_ENABLED: value }),
+        },
+        { abortEarly: false },
+      ).value as EnvironmentVariables
+    ).AI_ENABLED;
+
+  it('keeps AI off by default in the public demo profile only', () => {
+    expect(aiEnabledFor('public-demo')).toBe(false);
+    expect(aiEnabledFor('public-demo', 'true')).toBe(true);
+    expect(aiEnabledFor('standard')).toBe(true);
+    expect(aiEnabledFor('standard', 'false')).toBe(false);
+  });
+
+  it('defaults and bounds the workspace note limits', () => {
+    const defaults = environmentValidationSchema.validate({
+      DATABASE_URL: databaseUrl,
+    }).value as EnvironmentVariables;
+    expect(defaults).toMatchObject({
+      NOTES_MAX_PER_ORG: 200,
+      NOTES_MAX_TOTAL_BODY_CHARS_PER_ORG: 1000000,
+    });
+
+    const { error } = environmentValidationSchema.validate(
+      { DATABASE_URL: databaseUrl, NOTES_MAX_PER_ORG: '0' },
+      { abortEarly: false },
+    );
+    expect(error?.message).toContain('NOTES_MAX_PER_ORG');
+  });
+
   it('rejects email delivery or file storage in the public demo profile', () => {
     const { error } = environmentValidationSchema.validate(
       {

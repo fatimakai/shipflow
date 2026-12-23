@@ -30,6 +30,7 @@ export type AiMessageMinAggregateOutputType = {
   role: $Enums.AiMessageRole | null
   content: string | null
   status: $Enums.AiMessageStatus | null
+  usedNotes: boolean | null
   createdAt: Date | null
 }
 
@@ -39,6 +40,7 @@ export type AiMessageMaxAggregateOutputType = {
   role: $Enums.AiMessageRole | null
   content: string | null
   status: $Enums.AiMessageStatus | null
+  usedNotes: boolean | null
   createdAt: Date | null
 }
 
@@ -48,6 +50,7 @@ export type AiMessageCountAggregateOutputType = {
   role: number
   content: number
   status: number
+  usedNotes: number
   createdAt: number
   _all: number
 }
@@ -59,6 +62,7 @@ export type AiMessageMinAggregateInputType = {
   role?: true
   content?: true
   status?: true
+  usedNotes?: true
   createdAt?: true
 }
 
@@ -68,6 +72,7 @@ export type AiMessageMaxAggregateInputType = {
   role?: true
   content?: true
   status?: true
+  usedNotes?: true
   createdAt?: true
 }
 
@@ -77,6 +82,7 @@ export type AiMessageCountAggregateInputType = {
   role?: true
   content?: true
   status?: true
+  usedNotes?: true
   createdAt?: true
   _all?: true
 }
@@ -159,6 +165,7 @@ export type AiMessageGroupByOutputType = {
   role: $Enums.AiMessageRole
   content: string
   status: $Enums.AiMessageStatus
+  usedNotes: boolean
   createdAt: Date
   _count: AiMessageCountAggregateOutputType | null
   _min: AiMessageMinAggregateOutputType | null
@@ -189,6 +196,7 @@ export type AiMessageWhereInput = {
   role?: Prisma.EnumAiMessageRoleFilter<"AiMessage"> | $Enums.AiMessageRole
   content?: Prisma.StringFilter<"AiMessage"> | string
   status?: Prisma.EnumAiMessageStatusFilter<"AiMessage"> | $Enums.AiMessageStatus
+  usedNotes?: Prisma.BoolFilter<"AiMessage"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AiMessage"> | Date | string
   conversation?: Prisma.XOR<Prisma.AiConversationScalarRelationFilter, Prisma.AiConversationWhereInput>
 }
@@ -199,6 +207,7 @@ export type AiMessageOrderByWithRelationInput = {
   role?: Prisma.SortOrder
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  usedNotes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   conversation?: Prisma.AiConversationOrderByWithRelationInput
 }
@@ -212,6 +221,7 @@ export type AiMessageWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.EnumAiMessageRoleFilter<"AiMessage"> | $Enums.AiMessageRole
   content?: Prisma.StringFilter<"AiMessage"> | string
   status?: Prisma.EnumAiMessageStatusFilter<"AiMessage"> | $Enums.AiMessageStatus
+  usedNotes?: Prisma.BoolFilter<"AiMessage"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AiMessage"> | Date | string
   conversation?: Prisma.XOR<Prisma.AiConversationScalarRelationFilter, Prisma.AiConversationWhereInput>
 }, "id">
@@ -222,6 +232,7 @@ export type AiMessageOrderByWithAggregationInput = {
   role?: Prisma.SortOrder
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  usedNotes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.AiMessageCountOrderByAggregateInput
   _max?: Prisma.AiMessageMaxOrderByAggregateInput
@@ -237,6 +248,7 @@ export type AiMessageScalarWhereWithAggregatesInput = {
   role?: Prisma.EnumAiMessageRoleWithAggregatesFilter<"AiMessage"> | $Enums.AiMessageRole
   content?: Prisma.StringWithAggregatesFilter<"AiMessage"> | string
   status?: Prisma.EnumAiMessageStatusWithAggregatesFilter<"AiMessage"> | $Enums.AiMessageStatus
+  usedNotes?: Prisma.BoolWithAggregatesFilter<"AiMessage"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AiMessage"> | Date | string
 }
 
@@ -245,6 +257,7 @@ export type AiMessageCreateInput = {
   role: $Enums.AiMessageRole
   content: string
   status?: $Enums.AiMessageStatus
+  usedNotes?: boolean
   createdAt?: Date | string
   conversation: Prisma.AiConversationCreateNestedOneWithoutMessagesInput
 }
@@ -255,6 +268,7 @@ export type AiMessageUncheckedCreateInput = {
   role: $Enums.AiMessageRole
   content: string
   status?: $Enums.AiMessageStatus
+  usedNotes?: boolean
   createdAt?: Date | string
 }
 
@@ -263,6 +277,7 @@ export type AiMessageUpdateInput = {
   role?: Prisma.EnumAiMessageRoleFieldUpdateOperationsInput | $Enums.AiMessageRole
   content?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAiMessageStatusFieldUpdateOperationsInput | $Enums.AiMessageStatus
+  usedNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.AiConversationUpdateOneRequiredWithoutMessagesNestedInput
 }
@@ -273,6 +288,7 @@ export type AiMessageUncheckedUpdateInput = {
   role?: Prisma.EnumAiMessageRoleFieldUpdateOperationsInput | $Enums.AiMessageRole
   content?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAiMessageStatusFieldUpdateOperationsInput | $Enums.AiMessageStatus
+  usedNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -282,6 +298,7 @@ export type AiMessageCreateManyInput = {
   role: $Enums.AiMessageRole
   content: string
   status?: $Enums.AiMessageStatus
+  usedNotes?: boolean
   createdAt?: Date | string
 }
 
@@ -290,6 +307,7 @@ export type AiMessageUpdateManyMutationInput = {
   role?: Prisma.EnumAiMessageRoleFieldUpdateOperationsInput | $Enums.AiMessageRole
   content?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAiMessageStatusFieldUpdateOperationsInput | $Enums.AiMessageStatus
+  usedNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -299,6 +317,7 @@ export type AiMessageUncheckedUpdateManyInput = {
   role?: Prisma.EnumAiMessageRoleFieldUpdateOperationsInput | $Enums.AiMessageRole
   content?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAiMessageStatusFieldUpdateOperationsInput | $Enums.AiMessageStatus
+  usedNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -318,6 +337,7 @@ export type AiMessageCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  usedNotes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -327,6 +347,7 @@ export type AiMessageMaxOrderByAggregateInput = {
   role?: Prisma.SortOrder
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  usedNotes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -336,6 +357,7 @@ export type AiMessageMinOrderByAggregateInput = {
   role?: Prisma.SortOrder
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  usedNotes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -394,6 +416,7 @@ export type AiMessageCreateWithoutConversationInput = {
   role: $Enums.AiMessageRole
   content: string
   status?: $Enums.AiMessageStatus
+  usedNotes?: boolean
   createdAt?: Date | string
 }
 
@@ -402,6 +425,7 @@ export type AiMessageUncheckedCreateWithoutConversationInput = {
   role: $Enums.AiMessageRole
   content: string
   status?: $Enums.AiMessageStatus
+  usedNotes?: boolean
   createdAt?: Date | string
 }
 
@@ -440,6 +464,7 @@ export type AiMessageScalarWhereInput = {
   role?: Prisma.EnumAiMessageRoleFilter<"AiMessage"> | $Enums.AiMessageRole
   content?: Prisma.StringFilter<"AiMessage"> | string
   status?: Prisma.EnumAiMessageStatusFilter<"AiMessage"> | $Enums.AiMessageStatus
+  usedNotes?: Prisma.BoolFilter<"AiMessage"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AiMessage"> | Date | string
 }
 
@@ -448,6 +473,7 @@ export type AiMessageCreateManyConversationInput = {
   role: $Enums.AiMessageRole
   content: string
   status?: $Enums.AiMessageStatus
+  usedNotes?: boolean
   createdAt?: Date | string
 }
 
@@ -456,6 +482,7 @@ export type AiMessageUpdateWithoutConversationInput = {
   role?: Prisma.EnumAiMessageRoleFieldUpdateOperationsInput | $Enums.AiMessageRole
   content?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAiMessageStatusFieldUpdateOperationsInput | $Enums.AiMessageStatus
+  usedNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -464,6 +491,7 @@ export type AiMessageUncheckedUpdateWithoutConversationInput = {
   role?: Prisma.EnumAiMessageRoleFieldUpdateOperationsInput | $Enums.AiMessageRole
   content?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAiMessageStatusFieldUpdateOperationsInput | $Enums.AiMessageStatus
+  usedNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -472,6 +500,7 @@ export type AiMessageUncheckedUpdateManyWithoutConversationInput = {
   role?: Prisma.EnumAiMessageRoleFieldUpdateOperationsInput | $Enums.AiMessageRole
   content?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAiMessageStatusFieldUpdateOperationsInput | $Enums.AiMessageStatus
+  usedNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -483,6 +512,7 @@ export type AiMessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   role?: boolean
   content?: boolean
   status?: boolean
+  usedNotes?: boolean
   createdAt?: boolean
   conversation?: boolean | Prisma.AiConversationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["aiMessage"]>
@@ -493,6 +523,7 @@ export type AiMessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   role?: boolean
   content?: boolean
   status?: boolean
+  usedNotes?: boolean
   createdAt?: boolean
   conversation?: boolean | Prisma.AiConversationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["aiMessage"]>
@@ -503,6 +534,7 @@ export type AiMessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   role?: boolean
   content?: boolean
   status?: boolean
+  usedNotes?: boolean
   createdAt?: boolean
   conversation?: boolean | Prisma.AiConversationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["aiMessage"]>
@@ -513,10 +545,11 @@ export type AiMessageSelectScalar = {
   role?: boolean
   content?: boolean
   status?: boolean
+  usedNotes?: boolean
   createdAt?: boolean
 }
 
-export type AiMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "role" | "content" | "status" | "createdAt", ExtArgs["result"]["aiMessage"]>
+export type AiMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "role" | "content" | "status" | "usedNotes" | "createdAt", ExtArgs["result"]["aiMessage"]>
 export type AiMessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.AiConversationDefaultArgs<ExtArgs>
 }
@@ -538,6 +571,11 @@ export type $AiMessagePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     role: $Enums.AiMessageRole
     content: string
     status: $Enums.AiMessageStatus
+    /**
+     * True for an answer written from workspace notes; such answers are never
+     * replayed to the model, so edited or deleted note text cannot return.
+     */
+    usedNotes: boolean
     createdAt: Date
   }, ExtArgs["result"]["aiMessage"]>
   composites: {}
@@ -968,6 +1006,7 @@ export interface AiMessageFieldRefs {
   readonly role: Prisma.FieldRef<"AiMessage", 'AiMessageRole'>
   readonly content: Prisma.FieldRef<"AiMessage", 'String'>
   readonly status: Prisma.FieldRef<"AiMessage", 'AiMessageStatus'>
+  readonly usedNotes: Prisma.FieldRef<"AiMessage", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"AiMessage", 'DateTime'>
 }
     

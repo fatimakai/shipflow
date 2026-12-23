@@ -30,6 +30,9 @@ export const ROLE_CAPABILITIES: Readonly<
     Capability.FILE_UPLOAD,
     Capability.FILE_DELETE,
     Capability.AI_USE,
+    Capability.NOTE_READ,
+    Capability.NOTE_WRITE,
+    Capability.NOTE_MANAGE,
   ]),
   [MembershipRole.MEMBER]: Object.freeze([
     Capability.ORGANIZATION_READ,
@@ -41,6 +44,8 @@ export const ROLE_CAPABILITIES: Readonly<
     Capability.FILE_UPLOAD,
     Capability.FILE_DELETE,
     Capability.AI_USE,
+    Capability.NOTE_READ,
+    Capability.NOTE_WRITE,
   ]),
   [MembershipRole.VIEWER]: Object.freeze([
     Capability.ORGANIZATION_READ,
@@ -49,6 +54,7 @@ export const ROLE_CAPABILITIES: Readonly<
     Capability.NOTIFICATION_READ,
     Capability.NOTIFICATION_MANAGE,
     Capability.FILE_READ,
+    Capability.NOTE_READ,
   ]),
 });
 

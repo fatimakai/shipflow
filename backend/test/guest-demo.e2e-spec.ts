@@ -419,12 +419,14 @@ describe('Read-only guest demo (e2e, public-demo profile)', () => {
       for (const route of denied) {
         const response = await send(route.method, route.path);
 
+        // This run has AI off, so the notes routes do not exist at all; the
+        // notes public-demo test covers the guest's 403 with AI on.
         expect({
           route: `${route.method} ${route.path}`,
           status: response.status,
         }).toEqual({
           route: `${route.method} ${route.path}`,
-          status: 403,
+          status: route.path.includes('/notes') ? 404 : 403,
         });
       }
 

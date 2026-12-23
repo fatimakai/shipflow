@@ -630,6 +630,23 @@ export type EnumAiUsageFeatureWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel>
 }
 
+export type EnumNoteIngestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.NoteIngestStatus | Prisma.EnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.NoteIngestStatus[] | Prisma.ListEnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NoteIngestStatus[] | Prisma.ListEnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNoteIngestStatusFilter<$PrismaModel> | $Enums.NoteIngestStatus
+}
+
+export type EnumNoteIngestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NoteIngestStatus | Prisma.EnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.NoteIngestStatus[] | Prisma.ListEnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NoteIngestStatus[] | Prisma.ListEnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNoteIngestStatusWithAggregatesFilter<$PrismaModel> | $Enums.NoteIngestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNoteIngestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNoteIngestStatusFilter<$PrismaModel>
+}
+
 export type EnumAuditActorTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.AuditActorType | Prisma.EnumAuditActorTypeFieldRefInput<$PrismaModel>
   in?: $Enums.AuditActorType[] | Prisma.ListEnumAuditActorTypeFieldRefInput<$PrismaModel>
@@ -1288,6 +1305,23 @@ export type NestedEnumAiUsageFeatureWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel>
+}
+
+export type NestedEnumNoteIngestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.NoteIngestStatus | Prisma.EnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.NoteIngestStatus[] | Prisma.ListEnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NoteIngestStatus[] | Prisma.ListEnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNoteIngestStatusFilter<$PrismaModel> | $Enums.NoteIngestStatus
+}
+
+export type NestedEnumNoteIngestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NoteIngestStatus | Prisma.EnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.NoteIngestStatus[] | Prisma.ListEnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NoteIngestStatus[] | Prisma.ListEnumNoteIngestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNoteIngestStatusWithAggregatesFilter<$PrismaModel> | $Enums.NoteIngestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNoteIngestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNoteIngestStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumAuditActorTypeFilter<$PrismaModel = never> = {

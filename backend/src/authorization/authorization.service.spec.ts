@@ -29,6 +29,9 @@ const expectedCapabilities: Record<MembershipRole, ReadonlySet<Capability>> = {
     Capability.FILE_UPLOAD,
     Capability.FILE_DELETE,
     Capability.AI_USE,
+    Capability.NOTE_READ,
+    Capability.NOTE_WRITE,
+    Capability.NOTE_MANAGE,
   ]),
   [MembershipRole.MEMBER]: new Set([
     Capability.ORGANIZATION_READ,
@@ -40,6 +43,8 @@ const expectedCapabilities: Record<MembershipRole, ReadonlySet<Capability>> = {
     Capability.FILE_UPLOAD,
     Capability.FILE_DELETE,
     Capability.AI_USE,
+    Capability.NOTE_READ,
+    Capability.NOTE_WRITE,
   ]),
   [MembershipRole.VIEWER]: new Set([
     Capability.ORGANIZATION_READ,
@@ -48,6 +53,7 @@ const expectedCapabilities: Record<MembershipRole, ReadonlySet<Capability>> = {
     Capability.NOTIFICATION_READ,
     Capability.NOTIFICATION_MANAGE,
     Capability.FILE_READ,
+    Capability.NOTE_READ,
   ]),
 };
 
@@ -130,6 +136,7 @@ describe('AuthorizationService', () => {
         ':leave',
         ':upload',
         ':use',
+        ':write',
       ];
 
       for (const capability of GUEST_CAPABILITIES) {

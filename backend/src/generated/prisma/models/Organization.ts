@@ -208,6 +208,7 @@ export type OrganizationWhereInput = {
   files?: Prisma.StoredFileListRelationFilter
   aiConversations?: Prisma.AiConversationListRelationFilter
   aiUsage?: Prisma.AiUsageListRelationFilter
+  notes?: Prisma.NoteListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -228,6 +229,7 @@ export type OrganizationOrderByWithRelationInput = {
   files?: Prisma.StoredFileOrderByRelationAggregateInput
   aiConversations?: Prisma.AiConversationOrderByRelationAggregateInput
   aiUsage?: Prisma.AiUsageOrderByRelationAggregateInput
+  notes?: Prisma.NoteOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -251,6 +253,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   files?: Prisma.StoredFileListRelationFilter
   aiConversations?: Prisma.AiConversationListRelationFilter
   aiUsage?: Prisma.AiUsageListRelationFilter
+  notes?: Prisma.NoteListRelationFilter
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -296,6 +299,7 @@ export type OrganizationCreateInput = {
   files?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -315,6 +319,7 @@ export type OrganizationUncheckedCreateInput = {
   files?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -334,6 +339,7 @@ export type OrganizationUpdateInput = {
   files?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -353,6 +359,7 @@ export type OrganizationUncheckedUpdateInput = {
   files?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -604,6 +611,20 @@ export type OrganizationUpdateOneRequiredWithoutAiUsageNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutAiUsageInput, Prisma.OrganizationUpdateWithoutAiUsageInput>, Prisma.OrganizationUncheckedUpdateWithoutAiUsageInput>
 }
 
+export type OrganizationCreateNestedOneWithoutNotesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutNotesInput, Prisma.OrganizationUncheckedCreateWithoutNotesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutNotesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutNotesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutNotesInput, Prisma.OrganizationUncheckedCreateWithoutNotesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutNotesInput
+  upsert?: Prisma.OrganizationUpsertWithoutNotesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutNotesInput, Prisma.OrganizationUpdateWithoutNotesInput>, Prisma.OrganizationUncheckedUpdateWithoutNotesInput>
+}
+
 export type OrganizationCreateWithoutOwnerInput = {
   id?: string
   name: string
@@ -620,6 +641,7 @@ export type OrganizationCreateWithoutOwnerInput = {
   files?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOwnerInput = {
@@ -638,6 +660,7 @@ export type OrganizationUncheckedCreateWithoutOwnerInput = {
   files?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOwnerInput = {
@@ -695,6 +718,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   files?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMembershipsInput = {
@@ -713,6 +737,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   files?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMembershipsInput = {
@@ -747,6 +772,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   files?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
@@ -765,6 +791,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   files?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInvitationsInput = {
@@ -783,6 +810,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   files?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInvitationsInput = {
@@ -801,6 +829,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   files?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInvitationsInput = {
@@ -835,6 +864,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   files?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
@@ -853,6 +883,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   files?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutStripeCustomerInput = {
@@ -871,6 +902,7 @@ export type OrganizationCreateWithoutStripeCustomerInput = {
   files?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutStripeCustomerInput = {
@@ -889,6 +921,7 @@ export type OrganizationUncheckedCreateWithoutStripeCustomerInput = {
   files?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutStripeCustomerInput = {
@@ -923,6 +956,7 @@ export type OrganizationUpdateWithoutStripeCustomerInput = {
   files?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutStripeCustomerInput = {
@@ -941,6 +975,7 @@ export type OrganizationUncheckedUpdateWithoutStripeCustomerInput = {
   files?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCheckoutSessionInput = {
@@ -959,6 +994,7 @@ export type OrganizationCreateWithoutCheckoutSessionInput = {
   files?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCheckoutSessionInput = {
@@ -977,6 +1013,7 @@ export type OrganizationUncheckedCreateWithoutCheckoutSessionInput = {
   files?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCheckoutSessionInput = {
@@ -1011,6 +1048,7 @@ export type OrganizationUpdateWithoutCheckoutSessionInput = {
   files?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCheckoutSessionInput = {
@@ -1029,6 +1067,7 @@ export type OrganizationUncheckedUpdateWithoutCheckoutSessionInput = {
   files?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSubscriptionInput = {
@@ -1047,6 +1086,7 @@ export type OrganizationCreateWithoutSubscriptionInput = {
   files?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSubscriptionInput = {
@@ -1065,6 +1105,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionInput = {
   files?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSubscriptionInput = {
@@ -1099,6 +1140,7 @@ export type OrganizationUpdateWithoutSubscriptionInput = {
   files?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSubscriptionInput = {
@@ -1117,6 +1159,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionInput = {
   files?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNotificationsInput = {
@@ -1135,6 +1178,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   files?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNotificationsInput = {
@@ -1153,6 +1197,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   files?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNotificationsInput = {
@@ -1187,6 +1232,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   files?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
@@ -1205,6 +1251,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   files?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutFilesInput = {
@@ -1223,6 +1270,7 @@ export type OrganizationCreateWithoutFilesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutFilesInput = {
@@ -1241,6 +1289,7 @@ export type OrganizationUncheckedCreateWithoutFilesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutFilesInput = {
@@ -1275,6 +1324,7 @@ export type OrganizationUpdateWithoutFilesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutFilesInput = {
@@ -1293,6 +1343,7 @@ export type OrganizationUncheckedUpdateWithoutFilesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAiConversationsInput = {
@@ -1311,6 +1362,7 @@ export type OrganizationCreateWithoutAiConversationsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   files?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAiConversationsInput = {
@@ -1329,6 +1381,7 @@ export type OrganizationUncheckedCreateWithoutAiConversationsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   files?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
   aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAiConversationsInput = {
@@ -1363,6 +1416,7 @@ export type OrganizationUpdateWithoutAiConversationsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   files?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAiConversationsInput = {
@@ -1381,6 +1435,7 @@ export type OrganizationUncheckedUpdateWithoutAiConversationsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   files?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAiUsageInput = {
@@ -1399,6 +1454,7 @@ export type OrganizationCreateWithoutAiUsageInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   files?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAiUsageInput = {
@@ -1417,6 +1473,7 @@ export type OrganizationUncheckedCreateWithoutAiUsageInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   files?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAiUsageInput = {
@@ -1451,6 +1508,7 @@ export type OrganizationUpdateWithoutAiUsageInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   files?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAiUsageInput = {
@@ -1469,6 +1527,99 @@ export type OrganizationUncheckedUpdateWithoutAiUsageInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   files?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutNotesInput = {
+  id?: string
+  name: string
+  slug: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  owner: Prisma.UserCreateNestedOneWithoutOwnedOrganizationsInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  stripeCustomer?: Prisma.StripeCustomerCreateNestedOneWithoutOrganizationInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutOrganizationInput
+  checkoutSession?: Prisma.BillingCheckoutSessionCreateNestedOneWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  files?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutNotesInput = {
+  id?: string
+  ownerId: string
+  name: string
+  slug: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  stripeCustomer?: Prisma.StripeCustomerUncheckedCreateNestedOneWithoutOrganizationInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
+  checkoutSession?: Prisma.BillingCheckoutSessionUncheckedCreateNestedOneWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  files?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutNotesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutNotesInput, Prisma.OrganizationUncheckedCreateWithoutNotesInput>
+}
+
+export type OrganizationUpsertWithoutNotesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutNotesInput, Prisma.OrganizationUncheckedUpdateWithoutNotesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutNotesInput, Prisma.OrganizationUncheckedCreateWithoutNotesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutNotesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutNotesInput, Prisma.OrganizationUncheckedUpdateWithoutNotesInput>
+}
+
+export type OrganizationUpdateWithoutNotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedOrganizationsNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  stripeCustomer?: Prisma.StripeCustomerUpdateOneWithoutOrganizationNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutOrganizationNestedInput
+  checkoutSession?: Prisma.BillingCheckoutSessionUpdateOneWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  files?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutNotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  stripeCustomer?: Prisma.StripeCustomerUncheckedUpdateOneWithoutOrganizationNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
+  checkoutSession?: Prisma.BillingCheckoutSessionUncheckedUpdateOneWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  files?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyOwnerInput = {
@@ -1496,6 +1647,7 @@ export type OrganizationUpdateWithoutOwnerInput = {
   files?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOwnerInput = {
@@ -1514,6 +1666,7 @@ export type OrganizationUncheckedUpdateWithoutOwnerInput = {
   files?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateManyWithoutOwnerInput = {
@@ -1537,6 +1690,7 @@ export type OrganizationCountOutputType = {
   files: number
   aiConversations: number
   aiUsage: number
+  notes: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1546,6 +1700,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   files?: boolean | OrganizationCountOutputTypeCountFilesArgs
   aiConversations?: boolean | OrganizationCountOutputTypeCountAiConversationsArgs
   aiUsage?: boolean | OrganizationCountOutputTypeCountAiUsageArgs
+  notes?: boolean | OrganizationCountOutputTypeCountNotesArgs
 }
 
 /**
@@ -1600,6 +1755,13 @@ export type OrganizationCountOutputTypeCountAiUsageArgs<ExtArgs extends runtime.
   where?: Prisma.AiUsageWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NoteWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1619,6 +1781,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   files?: boolean | Prisma.Organization$filesArgs<ExtArgs>
   aiConversations?: boolean | Prisma.Organization$aiConversationsArgs<ExtArgs>
   aiUsage?: boolean | Prisma.Organization$aiUsageArgs<ExtArgs>
+  notes?: boolean | Prisma.Organization$notesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -1666,6 +1829,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   files?: boolean | Prisma.Organization$filesArgs<ExtArgs>
   aiConversations?: boolean | Prisma.Organization$aiConversationsArgs<ExtArgs>
   aiUsage?: boolean | Prisma.Organization$aiUsageArgs<ExtArgs>
+  notes?: boolean | Prisma.Organization$notesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1688,6 +1852,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     files: Prisma.$StoredFilePayload<ExtArgs>[]
     aiConversations: Prisma.$AiConversationPayload<ExtArgs>[]
     aiUsage: Prisma.$AiUsagePayload<ExtArgs>[]
+    notes: Prisma.$NotePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2101,6 +2266,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   files<T extends Prisma.Organization$filesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$filesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiConversations<T extends Prisma.Organization$aiConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$aiConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiUsage<T extends Prisma.Organization$aiUsageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$aiUsageArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notes<T extends Prisma.Organization$notesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$notesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2736,6 +2902,30 @@ export type Organization$aiUsageArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.AiUsageScalarFieldEnum | Prisma.AiUsageScalarFieldEnum[]
+}
+
+/**
+ * Organization.notes
+ */
+export type Organization$notesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Note
+   */
+  select?: Prisma.NoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Note
+   */
+  omit?: Prisma.NoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NoteInclude<ExtArgs> | null
+  where?: Prisma.NoteWhereInput
+  orderBy?: Prisma.NoteOrderByWithRelationInput | Prisma.NoteOrderByWithRelationInput[]
+  cursor?: Prisma.NoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NoteScalarFieldEnum | Prisma.NoteScalarFieldEnum[]
 }
 
 /**
