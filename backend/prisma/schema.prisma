@@ -171,8 +171,19 @@ enum AiMessageStatus {
 enum AiUsageFeature {
   CHAT             @map("chat")
   ACTIVITY_SUMMARY @map("activity_summary")
+  EMBEDDING_INGEST @map("embedding_ingest")
+  EMBEDDING_QUERY  @map("embedding_query")
 
   @@map("ai_usage_feature")
+}
+
+enum NoteIngestStatus {
+  PENDING    @map("pending")
+  PROCESSING @map("processing")
+  SUCCEEDED  @map("succeeded")
+  FAILED     @map("failed")
+
+  @@map("note_ingest_status")
 }
 
 enum AuditActorType {
@@ -226,6 +237,7 @@ model User {
   twoFactorChallenges     TwoFactorChallenge[]
   aiConversations         AiConversation[]
   aiUsage                 AiUsage[]
+  notes                   Note[]
 
   @@index([status], map: "users_status_idx")
   @@index([deletedAt], map: "users_deleted_at_idx")
@@ -364,6 +376,7 @@ model Organization {
   files           StoredFile[]
   aiConversations AiConversation[]
   aiUsage         AiUsage[]
+  notes           Note[]
 
   @@index([ownerId], map: "organizations_owner_id_idx")
   @@index([deletedAt], map: "organizations_deleted_at_idx")
@@ -625,6 +638,9 @@ model AiMessage {
   role           AiMessageRole
   content        String          @db.Text
   status         AiMessageStatus @default(COMPLETE)
+  /// True for an answer written from workspace notes; such answers are never
+  /// replayed to the model, so edited or deleted note text cannot return.
+  usedNotes      Boolean         @default(false) @map("used_notes")
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   conversation   AiConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
@@ -650,6 +666,60 @@ model AiUsage {
   @@index([userId], map: "ai_usage_user_id_idx")
   @@index([conversationId], map: "ai_usage_conversation_id_idx")
   @@map("ai_usage")
+}
+
+model Note {
+  id             String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  authorId       String?        @map("author_id") @db.Uuid
+  title          String         @db.VarChar(200)
+  body           String         @db.Text
+  contentHash    String         @map("content_hash") @db.Char(64)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  author         User?          @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  chunks         NoteChunk[]
+  ingestJob      NoteIngestJob?
+
+  /// Lets chunks and jobs reference a note together with its organization.
+  @@unique([id, organizationId], map: "notes_id_organization_id_key")
+  @@index([organizationId, updatedAt, id], map: "notes_organization_id_updated_at_id_idx")
+  @@index([authorId], map: "notes_author_id_idx")
+  @@map("notes")
+}
+
+/// The embedding column is read and written with raw SQL only.
+model NoteChunk {
+  id             String                     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String                     @map("organization_id") @db.Uuid
+  noteId         String                     @map("note_id") @db.Uuid
+  chunkIndex     Int                        @map("chunk_index")
+  content        String                     @db.Text
+  embedding      Unsupported("vector(768)")
+  embeddingModel String                     @map("embedding_model") @db.VarChar(100)
+  contentHash    String                     @map("content_hash") @db.Char(64)
+  createdAt      DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  note           Note                       @relation(fields: [noteId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([noteId, chunkIndex], map: "note_chunks_note_id_chunk_index_key")
+  @@index([organizationId], map: "note_chunks_organization_id_idx")
+  @@map("note_chunks")
+}
+
+model NoteIngestJob {
+  noteId         String           @id @map("note_id") @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  status         NoteIngestStatus @default(PENDING)
+  attempts       Int              @default(0)
+  lastError      String?          @map("last_error") @db.VarChar(200)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  note           Note             @relation(fields: [noteId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([noteId, organizationId], map: "note_ingest_jobs_note_id_organization_id_key")
+  @@index([status], map: "note_ingest_jobs_status_idx")
+  @@map("note_ingest_jobs")
 }
 
 model AuditLog {
