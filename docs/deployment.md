@@ -36,11 +36,15 @@ and OAuth-state cookies on the Pages host while preserving the backend's cookie
 request checks. The Render API remains the authorization boundary; the Function
 does not authenticate requests or grant access on its behalf.
 
-The AI assistant is not blocked by this profile. It stays off (`503`) until the
-selected provider's key is set as a Render secret (`OPENAI_API_KEY`, or
-`AI_API_KEY` with `AI_BASE_URL` and `AI_MODEL` for `AI_PROVIDER=compatible`).
-Set `AI_ENABLED=false` to keep it off whatever keys exist; the Assistant menu
-item is then hidden. When it is on, spend is limited by the per-organization
+In this profile `AI_ENABLED` defaults to `false`: the assistant answers `503`,
+the notes routes answer `404`, and neither appears in the menu. To turn them on,
+set `AI_ENABLED=true` and the selected provider's key as a Render secret
+(`OPENAI_API_KEY`, or `AI_API_KEY` with `AI_BASE_URL` and `AI_MODEL` for
+`AI_PROVIDER=compatible`). **A service that already has a provider key but no
+`AI_ENABLED` loses the assistant on upgrade until `AI_ENABLED=true` is set.**
+Note search also needs `AI_EMBEDDING_MODEL`; it sends note text to the provider,
+so read [ADR 0018](../backend/docs/adr/0018-workspace-notes-retrieval.md) before
+enabling it on a public demo. When the assistant is on, spend is limited by the per-organization
 daily token budget, the deployment-wide `AI_GLOBAL_DAILY_REQUEST_LIMIT` and the
 route rate limits described in
 [ADR 0016](../backend/docs/adr/0016-ai-assistant-phase-1.md).
@@ -228,6 +232,40 @@ or suspend a free instance, and Neon may scale its compute to zero.
    flag off, confirm `GET /api/v1/auth/guest` returns 404 and the button is gone.
 10. Inspect logs for migrations, database, OAuth, billing, or startup errors
     without exposing secrets.
+
+## Testing a migration on a Neon branch
+
+Migrations run when the public-demo service starts, and a failing one stops it.
+The workspace-notes migration runs `CREATE EXTENSION IF NOT EXISTS vector`, adds
+three tables, adds two values to an enum and one column to `ai_messages`. Try it
+on a copy of the data first:
+
+1. In the Neon console, create a branch from the production branch.
+2. Copy the branch's **direct** (not pooled) connection string.
+3. In PowerShell, from `backend`, with the pull request's branch checked out:
+
+   ```powershell
+   $env:DATABASE_URL = Read-Host "Paste the Neon BRANCH connection string"
+   ```
+
+   ```powershell
+   pnpm prisma:migrate:deploy
+   ```
+
+   ```powershell
+   Remove-Item Env:DATABASE_URL
+   ```
+
+4. In the Neon SQL editor, **on the branch**, check that this returns `0.8.x`:
+
+   ```sql
+   SELECT extversion FROM pg_extension WHERE extname = 'vector';
+   ```
+
+5. Delete the branch.
+
+`Read-Host` keeps the connection string out of the PowerShell history, and the
+variable overrides the one in `backend/.env` for that window only.
 
 ## Upgrade path
 
