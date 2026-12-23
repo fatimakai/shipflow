@@ -101,6 +101,19 @@ describe("readSseMessages", () => {
 })
 
 describe("toChatEvent", () => {
+  it("reads note sources and drops malformed ones", () => {
+    expect(
+      toChatEvent({
+        event: "sources",
+        data: '{"sources":[{"index":1,"noteId":"n","title":"T"},{"index":"2"}]}',
+      })
+    ).toEqual({
+      type: "sources",
+      sources: [{ index: 1, noteId: "n", title: "T" }],
+    })
+    expect(toChatEvent({ event: "sources", data: "{}" })).toBeNull()
+  })
+
   it("maps known events", () => {
     expect(
       toChatEvent({ event: "conversation", data: '{"conversationId":"c1"}' })

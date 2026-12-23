@@ -2,12 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import { aiApi } from "./ai-api"
 import { getAiErrorMessage } from "./ai-errors"
+import type { AiNoteSource } from "./ai-types"
 
 export interface ChatMessage {
   content: string
   id: number
   incomplete?: boolean
   role: "assistant" | "user"
+  /** Set on an answer drawn from notes. */
+  sources?: AiNoteSource[]
 }
 
 export type ChatStatus = "idle" | "streaming"
@@ -36,7 +39,7 @@ export function useAiChat(organizationId: string | null) {
   )
 
   const send = useCallback(
-    async (text: string) => {
+    async (text: string, options: { useNotes?: boolean } = {}) => {
       const message = text.trim()
       if (!organizationId || !message || controller.current) return
 
@@ -60,11 +63,17 @@ export function useAiChat(organizationId: string | null) {
       try {
         for await (const event of aiApi.streamChat(
           organizationId,
-          { conversationId: conversationId.current, message },
+          {
+            conversationId: conversationId.current,
+            message,
+            ...(options.useNotes && { useNotes: true }),
+          },
           abort.signal
         )) {
           if (event.type === "conversation" || event.type === "done") {
             conversationId.current = event.conversationId
+          } else if (event.type === "sources") {
+            updateAssistant((item) => ({ ...item, sources: event.sources }))
           } else if (event.type === "delta") {
             updateAssistant((item) => ({
               ...item,

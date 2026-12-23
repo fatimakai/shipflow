@@ -2,18 +2,28 @@ import { AlertCircle, Send, Square } from "lucide-react"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 
 import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
 
 import { useAiChat } from "../use-ai-chat"
+import { CitedAnswer } from "./CitedAnswer"
 
 interface ChatPanelProps {
   maxLength: number
+  /** True where workspace notes are indexed and the user may read them. */
+  notesSearch?: boolean
   organizationId: string | null
 }
 
-export function ChatPanel({ maxLength, organizationId }: ChatPanelProps) {
+export function ChatPanel({
+  maxLength,
+  notesSearch = false,
+  organizationId,
+}: ChatPanelProps) {
   const { error, messages, send, status, stop } = useAiChat(organizationId)
   const [draft, setDraft] = useState("")
+  const [fromNotes, setFromNotes] = useState(false)
+  const useNotes = notesSearch && fromNotes
   const endRef = useRef<HTMLDivElement>(null)
   const streaming = status === "streaming"
 
@@ -26,7 +36,7 @@ export function ChatPanel({ maxLength, organizationId }: ChatPanelProps) {
     if (!draft.trim() || streaming) return
     const text = draft
     setDraft("")
-    void send(text)
+    void send(text, { useNotes })
   }
 
   return (
@@ -37,13 +47,14 @@ export function ChatPanel({ maxLength, organizationId }: ChatPanelProps) {
       <div
         aria-live="polite"
         aria-relevant="additions text"
-        className="flex-1 space-y-3 overflow-y-auto p-4"
+        className="relative flex-1 space-y-3 overflow-y-auto p-4"
         role="log"
       >
         {messages.length === 0 && (
           <p className="text-sm text-muted-foreground">
-            Ask a question about using ShipFlow. The assistant does not see your
-            workspace data in this chat.
+            {useNotes
+              ? "Ask a question that your workspace notes can answer."
+              : "Ask a question about using ShipFlow. The assistant does not see your workspace data in this chat."}
           </p>
         )}
         {messages.map((message) => (
@@ -59,7 +70,14 @@ export function ChatPanel({ maxLength, organizationId }: ChatPanelProps) {
             <span className="sr-only">
               {message.role === "user" ? "You: " : "Assistant: "}
             </span>
-            {message.content}
+            {message.sources ? (
+              <CitedAnswer
+                content={message.content}
+                sources={message.sources}
+              />
+            ) : (
+              message.content
+            )}
             {message.role === "assistant" && message.incomplete && (
               <span className="mt-1 block text-xs text-muted-foreground">
                 Response stopped early.
@@ -80,8 +98,25 @@ export function ChatPanel({ maxLength, organizationId }: ChatPanelProps) {
         </div>
       )}
 
+      {notesSearch && (
+        <div className="flex items-center gap-2 border-t border-border px-3 pt-2 text-sm">
+          <Switch
+            aria-labelledby="ai-chat-notes-label"
+            checked={fromNotes}
+            onCheckedChange={setFromNotes}
+          />
+          <span id="ai-chat-notes-label">Answer from my notes</span>
+          <span className="text-xs text-muted-foreground">
+            Matching passages are sent to the AI provider.
+          </span>
+        </div>
+      )}
+
       <form
-        className="flex items-end gap-2 border-t border-border p-3"
+        className={cn(
+          "relative flex items-end gap-2 p-3",
+          !notesSearch && "border-t border-border"
+        )}
         onSubmit={submit}
       >
         <label className="sr-only" htmlFor="ai-chat-message">

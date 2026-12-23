@@ -1,5 +1,6 @@
 import { ActivitySummaryCard } from "@/features/ai/components/ActivitySummaryCard"
 import { ChatPanel } from "@/features/ai/components/ChatPanel"
+import { useNotesStatus } from "@/features/notes/note-queries"
 import { useActiveOrganization } from "@/features/organizations/organization-queries"
 
 // Mirrors the backend AI_MAX_INPUT_CHARS default; the server is authoritative.
@@ -8,6 +9,7 @@ const MESSAGE_MAX_LENGTH = 4000
 export function Assistant() {
   const organization = useActiveOrganization()
   const organizationId = organization?.id ?? null
+  const notes = useNotesStatus(organization)
 
   return (
     <div className="space-y-6">
@@ -22,6 +24,7 @@ export function Assistant() {
       <ActivitySummaryCard organizationId={organizationId} />
       <ChatPanel
         maxLength={MESSAGE_MAX_LENGTH}
+        notesSearch={notes.data?.indexingEnabled === true}
         organizationId={organizationId}
       />
     </div>
