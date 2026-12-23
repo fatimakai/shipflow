@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -11,13 +13,17 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiAcceptedResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiServiceUnavailableResponse,
   ApiTags,
+  ApiTooManyRequestsResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Audit } from '../audit/audit-event.decorator';
 import { AuditEvent } from '../audit/audit.constants';
 import { AccessTokenGuard } from '../auth/access-token.guard';
@@ -42,6 +48,7 @@ import {
   NotesStatusResponseDto,
 } from './dto/note-response.dto';
 import { NotesAvailabilityGuard } from './notes-availability';
+import { NOTE_REINDEX_RATE_LIMIT } from './notes.constants';
 import { NotesService } from './notes.service';
 
 @ApiTags('Notes')
@@ -135,6 +142,36 @@ export class NotesController {
     @Body() dto: UpdateNoteDto,
   ): Promise<NoteResponseDto> {
     return this.notes.update(context, user.id, noteId, dto);
+  }
+
+  @Post(':noteId/reindex')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Throttle({
+    default: {
+      limit: NOTE_REINDEX_RATE_LIMIT.limit,
+      ttl: NOTE_REINDEX_RATE_LIMIT.ttlMs,
+    },
+  })
+  @RequireOrganizationCapabilities(Capability.NOTE_WRITE)
+  @ApiOperation({
+    summary:
+      'Index a note for search again (your own, or any with note:manage)',
+  })
+  @ApiAcceptedResponse({ type: NoteResponseDto })
+  @ApiTooManyRequestsResponse({
+    type: ApiErrorResponseDto,
+    description: 'Too many requests, or the daily indexing allowance is used',
+  })
+  @ApiServiceUnavailableResponse({
+    type: ApiErrorResponseDto,
+    description: 'Note indexing is not enabled',
+  })
+  reindexNote(
+    @CurrentOrganizationContext() context: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('noteId', ParseUUIDPipe) noteId: string,
+  ): Promise<NoteResponseDto> {
+    return this.notes.reindex(context, user.id, noteId);
   }
 
   @Delete(':noteId')

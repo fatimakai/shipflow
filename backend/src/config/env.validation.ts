@@ -132,6 +132,7 @@ export interface EnvironmentVariables {
   AI_EMBEDDING_DIMENSIONS: number;
   AI_EMBEDDING_QUERY_TEMPLATE?: string;
   AI_EMBEDDING_DOCUMENT_TEMPLATE?: string;
+  AI_EMBEDDING_DAILY_TOKEN_LIMIT_PER_ORG: number;
   NOTES_MAX_PER_ORG: number;
   NOTES_MAX_TOTAL_BODY_CHARS_PER_ORG: number;
   DEMO_GUEST_ENABLED: boolean;
@@ -572,6 +573,14 @@ export const environmentValidationSchema = Joi.object({
     .max(500)
     .pattern(/\{text\}/)
     .optional(),
+
+  // Tokens per organization per day for indexing notes, apart from the
+  // assistant's budget.
+  AI_EMBEDDING_DAILY_TOKEN_LIMIT_PER_ORG: Joi.number()
+    .integer()
+    .min(100)
+    .max(100000000)
+    .default(30000),
 
   // Workspace notes, per organization.
   NOTES_MAX_PER_ORG: Joi.number().integer().min(1).max(10000).default(200),

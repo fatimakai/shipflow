@@ -4,8 +4,10 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { AiUsageService } from '../ai/ai-usage.service';
 import { AuthorizationService } from '../authorization/authorization.service';
 import { Capability } from '../authorization/capability';
 import type { OrganizationContext } from '../authorization/organization-context.service';
@@ -23,6 +25,7 @@ import type {
   NoteSummaryResponseDto,
 } from './dto/note-response.dto';
 import { codePointLength, noteContentHash } from './note-content';
+import { NoteIngestService } from './note-ingest.service';
 import { NOTE_EXCERPT_CHARS } from './notes.constants';
 
 const NOTE_SELECT = {
@@ -35,6 +38,7 @@ const NOTE_SELECT = {
   updatedAt: true,
   author: { select: { id: true, displayName: true } },
   ingestJob: { select: { status: true } },
+  chunks: { select: { embeddingModel: true }, take: 1 },
 } satisfies Prisma.NoteSelect;
 
 type NoteRow = Prisma.NoteGetPayload<{ select: typeof NOTE_SELECT }>;
@@ -44,10 +48,20 @@ interface NoteUsage {
   bodyChars: number;
 }
 
-function indexStatusOf(note: NoteRow): NoteIndexStatus {
-  return note.ingestJob?.status === NoteIngestStatus.SUCCEEDED
-    ? 'indexed'
-    : 'not_indexed';
+/** `model` is null when indexing is off. */
+function indexStatusOf(note: NoteRow, model: string | null): NoteIndexStatus {
+  switch (note.ingestJob?.status) {
+    case NoteIngestStatus.SUCCEEDED:
+      // Chunks from another model are not searched until indexed again.
+      return !model || note.chunks[0]?.embeddingModel === model
+        ? 'indexed'
+        : 'not_indexed';
+    case NoteIngestStatus.PENDING:
+    case NoteIngestStatus.PROCESSING:
+      return model ? 'indexing' : 'not_indexed';
+    default:
+      return 'not_indexed';
+  }
 }
 
 @Injectable()
@@ -56,12 +70,14 @@ export class NotesService {
     private readonly prisma: PrismaService,
     private readonly authorization: AuthorizationService,
     private readonly config: ConfigService<EnvironmentVariables, true>,
+    private readonly ingest: NoteIngestService,
+    private readonly aiUsage: AiUsageService,
   ) {}
 
   async status(organizationId: string): Promise<NotesStatusResponseDto> {
     const usage = await this.usage(this.prisma, organizationId);
     return {
-      indexingEnabled: false,
+      indexingEnabled: this.ingest.model !== null,
       noteCount: usage.count,
       maxNotes: this.maxNotes,
       totalBodyChars: usage.bodyChars,
@@ -135,6 +151,7 @@ export class NotesService {
       });
     });
 
+    this.ingest.schedule({ noteId: note.id, organizationId, userId });
     return this.toDetail(note, context, userId);
   }
 
@@ -167,11 +184,9 @@ export class NotesService {
         this.assertTotalSize(usage.bodyChars + growth);
       }
 
-      // Old text stops being retrievable in the same transaction as the edit.
-      await transaction.noteChunk.deleteMany({
-        where: { noteId, organizationId },
-      });
-      return transaction.note.update({
+      // The note row is written first, so this and the indexer lock in the
+      // same order.
+      const updated = await transaction.note.update({
         where: { id: noteId, organizationId },
         data: {
           title,
@@ -190,8 +205,47 @@ export class NotesService {
         },
         select: NOTE_SELECT,
       });
+      // Old text stops being retrievable in the same transaction as the edit.
+      await transaction.noteChunk.deleteMany({
+        where: { noteId, organizationId },
+      });
+      return updated;
     });
 
+    this.ingest.schedule({ noteId, organizationId, userId });
+    return this.toDetail(note, context, userId);
+  }
+
+  /** Indexes a note again: after a failure, or a change of embedding model. */
+  async reindex(
+    context: OrganizationContext,
+    userId: string,
+    noteId: string,
+  ): Promise<NoteResponseDto> {
+    if (!this.ingest.model) {
+      throw new ServiceUnavailableException(
+        'Note indexing is not enabled on this deployment',
+      );
+    }
+    const organizationId = context.organization.id;
+    const existing = await this.find(this.prisma, organizationId, noteId);
+    this.assertCanEdit(existing, context, userId);
+    // Answer 429 now rather than fail silently in the background.
+    await this.aiUsage.assertWithinIngestBudget(organizationId);
+
+    const pending = {
+      status: NoteIngestStatus.PENDING,
+      attempts: 0,
+      lastError: null,
+    };
+    await this.prisma.noteIngestJob.upsert({
+      where: { noteId, organizationId },
+      create: { noteId, organizationId },
+      update: pending,
+    });
+    const note = await this.find(this.prisma, organizationId, noteId);
+
+    this.ingest.schedule({ noteId, organizationId, userId });
     return this.toDetail(note, context, userId);
   }
 
@@ -294,7 +348,7 @@ export class NotesService {
       author: note.author,
       createdAt: note.createdAt,
       updatedAt: note.updatedAt,
-      indexStatus: indexStatusOf(note),
+      indexStatus: indexStatusOf(note, this.ingest.model),
       canEdit: this.canEdit(note, context, userId),
     };
   }

@@ -140,6 +140,11 @@ describe('Workspace notes (e2e, standard profile, AI off)', () => {
       .send({ title: 'Nope' })
       .expect(403);
     await as(member).delete(`${notesPath()}/${admins.id}`).expect(403);
+    // With indexing off there is nothing to run again.
+    await http()
+      .post(`${notesPath()}/${own.id}/reindex`)
+      .auth(member.token, { type: 'bearer' })
+      .expect(503);
     await as(member)
       .patch(`${notesPath()}/${own.id}`)
       .send({ body: 'Edited by its author' })
