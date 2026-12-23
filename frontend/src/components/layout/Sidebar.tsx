@@ -8,6 +8,7 @@ import {
   Bell,
   FolderOpen,
   Sparkles,
+  NotebookText,
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { ShipFlowLogo } from "@/components/brand/ShipFlowLogo"
@@ -21,6 +22,7 @@ import { OrganizationSwitcher } from "@/features/organizations/components/Organi
 import type { OrganizationCapability } from "@/features/organizations/organization-capabilities"
 import { hasOrganizationCapability } from "@/features/organizations/organization-capabilities"
 import { useAiAvailability } from "@/features/ai/use-ai-status"
+import { useNotesStatus } from "@/features/notes/note-queries"
 import { useActiveOrganization } from "@/features/organizations/organization-queries"
 
 const mainNav = [
@@ -36,6 +38,12 @@ const mainNav = [
     path: "/files",
     icon: FolderOpen,
     capability: "file:read",
+  },
+  {
+    name: "Notes",
+    path: "/notes",
+    icon: NotebookText,
+    capability: "note:read",
   },
   {
     name: "Assistant",
@@ -74,12 +82,16 @@ export function Sidebar({ isOpen, close }: SidebarProps) {
   const user = useAuthStore((state) => state.user)
   const organization = useActiveOrganization()
   const aiAvailable = useAiAvailability(organization)
+  // Data only arrives where the backend has notes.
+  const notesAvailable = useNotesStatus(organization).data !== undefined
   const displayName = user ? getUserDisplayName(user) : "ShipFlow user"
   const isGuest = user?.isGuest === true
 
   const getLinkClass = (item: { name: string; path: string }) => {
     const isActive =
-      item.path === "/settings" || item.path === "/notifications"
+      item.path === "/settings" ||
+      item.path === "/notifications" ||
+      item.path === "/notes"
         ? location.pathname.startsWith(item.path)
         : location.pathname === item.path
 
@@ -133,6 +145,7 @@ export function Sidebar({ isOpen, close }: SidebarProps) {
                   (item) =>
                     (item.path !== "/files" || !env.isPublicDemo) &&
                     (item.path !== "/ai" || aiAvailable) &&
+                    (item.path !== "/notes" || notesAvailable) &&
                     (!item.capability ||
                       hasOrganizationCapability(organization, item.capability))
                 )

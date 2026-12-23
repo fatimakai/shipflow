@@ -30,6 +30,10 @@ export type AiChatRequestDto = {
      * Continue one of your own conversations in this organization.
      */
     conversationId?: string;
+    /**
+     * Answer from the organization’s workspace notes, with citations.
+     */
+    useNotes?: boolean;
 };
 
 export type ActivitySummaryRequestDto = {
@@ -169,6 +173,89 @@ export type TwoFactorChallengeDto = {
      */
     code: string;
     challengeToken: string;
+};
+
+export type NotesStatusResponseDto = {
+    /**
+     * Whether saved notes are indexed for search
+     */
+    indexingEnabled: boolean;
+    noteCount: number;
+    maxNotes: number;
+    totalBodyChars: number;
+    maxTotalBodyChars: number;
+};
+
+export type NoteAuthorDto = {
+    id: string;
+    displayName: string | null;
+};
+
+export type NoteSummaryResponseDto = {
+    id: string;
+    title: string;
+    /**
+     * The start of the body
+     */
+    excerpt: string;
+    author: NoteAuthorDto | null;
+    createdAt: string;
+    updatedAt: string;
+    /**
+     * Whether the assistant can currently retrieve this note
+     */
+    indexStatus: 'indexed' | 'indexing' | 'not_indexed';
+    /**
+     * Whether the caller may edit or delete it
+     */
+    canEdit: boolean;
+};
+
+export type NotePaginationDto = {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+};
+
+export type NoteListResponseDto = {
+    items: Array<NoteSummaryResponseDto>;
+    pagination: NotePaginationDto;
+};
+
+export type NoteResponseDto = {
+    id: string;
+    title: string;
+    /**
+     * The start of the body
+     */
+    excerpt: string;
+    author: NoteAuthorDto | null;
+    createdAt: string;
+    updatedAt: string;
+    /**
+     * Whether the assistant can currently retrieve this note
+     */
+    indexStatus: 'indexed' | 'indexing' | 'not_indexed';
+    /**
+     * Whether the caller may edit or delete it
+     */
+    canEdit: boolean;
+    body: string;
+};
+
+export type CreateNoteDto = {
+    title: string;
+    body: string;
+};
+
+export type UpdateNoteDto = {
+    title?: string;
+    body?: string;
+};
+
+export type NoteMessageResponseDto = {
+    message: string;
 };
 
 export type BillingPlanResponseDto = {
@@ -362,7 +449,7 @@ export type OrganizationResponseDto = {
     owner: OrganizationUserResponseDto;
     membershipId: string;
     currentUserRole: 'OWNER' | 'ADMIN' | 'MEMBER' | 'VIEWER';
-    currentUserCapabilities: Array<'organization:read' | 'organization:update' | 'organization:delete' | 'organization:leave' | 'membership:read' | 'membership:change-role' | 'membership:remove' | 'invitation:read' | 'invitation:create' | 'invitation:resend' | 'invitation:revoke' | 'ownership:transfer' | 'billing:read' | 'billing:manage' | 'notification:read' | 'notification:manage' | 'file:read' | 'file:upload' | 'file:delete' | 'ai:use'>;
+    currentUserCapabilities: Array<'organization:read' | 'organization:update' | 'organization:delete' | 'organization:leave' | 'membership:read' | 'membership:change-role' | 'membership:remove' | 'invitation:read' | 'invitation:create' | 'invitation:resend' | 'invitation:revoke' | 'ownership:transfer' | 'billing:read' | 'billing:manage' | 'notification:read' | 'notification:manage' | 'file:read' | 'file:upload' | 'file:delete' | 'ai:use' | 'note:read' | 'note:write' | 'note:manage'>;
     memberCount: number;
     createdAt: string;
     updatedAt: string;
@@ -1050,6 +1137,184 @@ export type TwoFactorControllerVerifyChallengeV1Responses = {
 };
 
 export type TwoFactorControllerVerifyChallengeV1Response = TwoFactorControllerVerifyChallengeV1Responses[keyof TwoFactorControllerVerifyChallengeV1Responses];
+
+export type NotesControllerGetStatusV1Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/organizations/{organizationId}/notes/status';
+};
+
+export type NotesControllerGetStatusV1Errors = {
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+};
+
+export type NotesControllerGetStatusV1Error = NotesControllerGetStatusV1Errors[keyof NotesControllerGetStatusV1Errors];
+
+export type NotesControllerGetStatusV1Responses = {
+    200: NotesStatusResponseDto;
+};
+
+export type NotesControllerGetStatusV1Response = NotesControllerGetStatusV1Responses[keyof NotesControllerGetStatusV1Responses];
+
+export type NotesControllerListNotesV1Data = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/v1/organizations/{organizationId}/notes';
+};
+
+export type NotesControllerListNotesV1Errors = {
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+};
+
+export type NotesControllerListNotesV1Error = NotesControllerListNotesV1Errors[keyof NotesControllerListNotesV1Errors];
+
+export type NotesControllerListNotesV1Responses = {
+    200: NoteListResponseDto;
+};
+
+export type NotesControllerListNotesV1Response = NotesControllerListNotesV1Responses[keyof NotesControllerListNotesV1Responses];
+
+export type NotesControllerCreateNoteV1Data = {
+    body: CreateNoteDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/organizations/{organizationId}/notes';
+};
+
+export type NotesControllerCreateNoteV1Errors = {
+    /**
+     * The workspace note count or total size limit is reached
+     */
+    409: ApiErrorResponseDto;
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+};
+
+export type NotesControllerCreateNoteV1Error = NotesControllerCreateNoteV1Errors[keyof NotesControllerCreateNoteV1Errors];
+
+export type NotesControllerCreateNoteV1Responses = {
+    201: NoteResponseDto;
+};
+
+export type NotesControllerCreateNoteV1Response = NotesControllerCreateNoteV1Responses[keyof NotesControllerCreateNoteV1Responses];
+
+export type NotesControllerDeleteNoteV1Data = {
+    body?: never;
+    path: {
+        noteId: string;
+    };
+    query?: never;
+    url: '/api/v1/organizations/{organizationId}/notes/{noteId}';
+};
+
+export type NotesControllerDeleteNoteV1Errors = {
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+};
+
+export type NotesControllerDeleteNoteV1Error = NotesControllerDeleteNoteV1Errors[keyof NotesControllerDeleteNoteV1Errors];
+
+export type NotesControllerDeleteNoteV1Responses = {
+    200: NoteMessageResponseDto;
+};
+
+export type NotesControllerDeleteNoteV1Response = NotesControllerDeleteNoteV1Responses[keyof NotesControllerDeleteNoteV1Responses];
+
+export type NotesControllerGetNoteV1Data = {
+    body?: never;
+    path: {
+        noteId: string;
+    };
+    query?: never;
+    url: '/api/v1/organizations/{organizationId}/notes/{noteId}';
+};
+
+export type NotesControllerGetNoteV1Errors = {
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+};
+
+export type NotesControllerGetNoteV1Error = NotesControllerGetNoteV1Errors[keyof NotesControllerGetNoteV1Errors];
+
+export type NotesControllerGetNoteV1Responses = {
+    200: NoteResponseDto;
+};
+
+export type NotesControllerGetNoteV1Response = NotesControllerGetNoteV1Responses[keyof NotesControllerGetNoteV1Responses];
+
+export type NotesControllerUpdateNoteV1Data = {
+    body: UpdateNoteDto;
+    path: {
+        noteId: string;
+    };
+    query?: never;
+    url: '/api/v1/organizations/{organizationId}/notes/{noteId}';
+};
+
+export type NotesControllerUpdateNoteV1Errors = {
+    409: ApiErrorResponseDto;
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+};
+
+export type NotesControllerUpdateNoteV1Error = NotesControllerUpdateNoteV1Errors[keyof NotesControllerUpdateNoteV1Errors];
+
+export type NotesControllerUpdateNoteV1Responses = {
+    200: NoteResponseDto;
+};
+
+export type NotesControllerUpdateNoteV1Response = NotesControllerUpdateNoteV1Responses[keyof NotesControllerUpdateNoteV1Responses];
+
+export type NotesControllerReindexNoteV1Data = {
+    body?: never;
+    path: {
+        noteId: string;
+    };
+    query?: never;
+    url: '/api/v1/organizations/{organizationId}/notes/{noteId}/reindex';
+};
+
+export type NotesControllerReindexNoteV1Errors = {
+    /**
+     * Too many requests, or the daily indexing allowance is used
+     */
+    429: ApiErrorResponseDto;
+    /**
+     * Unexpected server error
+     */
+    500: ApiErrorResponseDto;
+    /**
+     * Note indexing is not enabled
+     */
+    503: ApiErrorResponseDto;
+};
+
+export type NotesControllerReindexNoteV1Error = NotesControllerReindexNoteV1Errors[keyof NotesControllerReindexNoteV1Errors];
+
+export type NotesControllerReindexNoteV1Responses = {
+    202: NoteResponseDto;
+};
+
+export type NotesControllerReindexNoteV1Response = NotesControllerReindexNoteV1Responses[keyof NotesControllerReindexNoteV1Responses];
 
 export type BillingPlansControllerListPlansV1Data = {
     body?: never;

@@ -8,6 +8,7 @@ import {
   ProtectedRoute,
   PublicOnlyRoute,
 } from "./features/auth/components/RouteGuards"
+import { NotesRoute } from "./features/notes/components/NotesRoute"
 import { OrganizationCapabilityRoute } from "./features/organizations/components/OrganizationCapabilityRoute"
 import { env } from "./config/env"
 
@@ -37,6 +38,16 @@ const Notifications = lazy(() =>
 const Files = lazy(() =>
   import("./pages/files/Files").then((module) => ({
     default: module.Files,
+  }))
+)
+const Notes = lazy(() =>
+  import("./pages/notes/Notes").then((module) => ({
+    default: module.Notes,
+  }))
+)
+const NoteDetail = lazy(() =>
+  import("./pages/notes/NoteDetail").then((module) => ({
+    default: module.NoteDetail,
   }))
 )
 const Assistant = lazy(() =>
@@ -180,6 +191,10 @@ export function AppRoutes() {
               element={<OrganizationCapabilityRoute capability="ai:use" />}
             >
               <Route path="/ai" element={<Assistant />} />
+            </Route>
+            <Route element={<NotesRoute />}>
+              <Route path="/notes" element={<Notes />} />
+              <Route path="/notes/:noteId" element={<NoteDetail />} />
             </Route>
             <Route
               element={

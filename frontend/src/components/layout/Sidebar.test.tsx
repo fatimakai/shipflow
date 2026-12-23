@@ -3,15 +3,17 @@ import { MemoryRouter } from "react-router-dom"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { useAiAvailability } from "@/features/ai/use-ai-status"
+import { useNotesStatus } from "@/features/notes/note-queries"
 import { useAuthStore } from "@/stores/auth.store"
 
 import { Sidebar } from "./Sidebar"
 
 vi.mock("@/features/ai/use-ai-status", () => ({ useAiAvailability: vi.fn() }))
+vi.mock("@/features/notes/note-queries", () => ({ useNotesStatus: vi.fn() }))
 vi.mock("@/features/organizations/organization-queries", () => ({
   useActiveOrganization: () => ({
     id: "org-1",
-    currentUserCapabilities: ["ai:use", "file:read"],
+    currentUserCapabilities: ["ai:use", "file:read", "note:read"],
   }),
 }))
 vi.mock("@/features/organizations/components/OrganizationSwitcher", () => ({
@@ -20,6 +22,13 @@ vi.mock("@/features/organizations/components/OrganizationSwitcher", () => ({
 vi.mock("./ApiHealthIndicator", () => ({ ApiHealthIndicator: () => null }))
 
 const useAvailability = vi.mocked(useAiAvailability)
+const useNotes = vi.mocked(useNotesStatus)
+
+function notes(available: boolean) {
+  useNotes.mockReturnValue({
+    data: available ? {} : undefined,
+  } as ReturnType<typeof useNotesStatus>)
+}
 
 function renderSidebar() {
   render(
@@ -29,7 +38,27 @@ function renderSidebar() {
   )
 }
 
-beforeEach(() => useAvailability.mockReset())
+beforeEach(() => {
+  useAvailability.mockReset()
+  notes(false)
+})
+
+describe("Sidebar notes menu item", () => {
+  it("shows Notes only when the backend has them", () => {
+    useAvailability.mockReturnValue(false)
+    renderSidebar()
+    expect(
+      screen.queryByRole("link", { name: /notes/i })
+    ).not.toBeInTheDocument()
+
+    notes(true)
+    renderSidebar()
+    expect(screen.getByRole("link", { name: /notes/i })).toHaveAttribute(
+      "href",
+      "/notes"
+    )
+  })
+})
 
 describe("Sidebar AI menu item", () => {
   it("shows the Assistant link when the backend reports AI as available", () => {
