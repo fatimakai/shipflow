@@ -10,9 +10,15 @@ export function configuredTemplates(
   config: ConfigService<EnvironmentVariables, true>,
   model: string,
 ): EmbeddingTemplates {
+  // `||`, not `??`: a setting left blank reads back as "", because
+  // ConfigService falls back to process.env for a value validation dropped.
   return embeddingTemplates(model, {
-    query: config.get<string | undefined>('AI_EMBEDDING_QUERY_TEMPLATE'),
-    document: config.get<string | undefined>('AI_EMBEDDING_DOCUMENT_TEMPLATE'),
+    query:
+      config.get<string | undefined>('AI_EMBEDDING_QUERY_TEMPLATE') ||
+      undefined,
+    document:
+      config.get<string | undefined>('AI_EMBEDDING_DOCUMENT_TEMPLATE') ||
+      undefined,
   });
 }
 

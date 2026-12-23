@@ -6,6 +6,10 @@ Object.assign(process.env, {
   DEPLOYMENT_PROFILE: 'standard',
   AI_ENABLED: 'true',
   AI_EMBEDDING_MODEL: 'fake-embedder',
+  // Left blank, as `.env.example` ships them.
+  AI_EMBEDDING_QUERY_TEMPLATE: '',
+  AI_EMBEDDING_DOCUMENT_TEMPLATE: '',
+  AI_RETRIEVAL_MIN_SIMILARITY: '',
   AI_EMBEDDING_DAILY_TOKEN_LIMIT_PER_ORG: '20000',
   // Below the indexing allowance, to show the two are counted apart.
   AI_DAILY_TOKEN_LIMIT_PER_ORG: '15000',

@@ -70,7 +70,7 @@ export class NoteIngestService implements OnApplicationBootstrap {
   /** The model notes are indexed with, or null when indexing is off. */
   get model(): string | null {
     if (!this.provider) return null;
-    return this.config.get<string | undefined>('AI_EMBEDDING_MODEL') ?? null;
+    return this.config.get<string | undefined>('AI_EMBEDDING_MODEL') || null;
   }
 
   onApplicationBootstrap(): void {

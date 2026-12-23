@@ -52,7 +52,7 @@ export class NoteRetrievalService {
 
   private get model(): string | null {
     if (!this.provider) return null;
-    return this.config.get<string | undefined>('AI_EMBEDDING_MODEL') ?? null;
+    return this.config.get<string | undefined>('AI_EMBEDDING_MODEL') || null;
   }
 
   /**
@@ -106,8 +106,9 @@ export class NoteRetrievalService {
     const minimum = this.config.get<number | undefined>(
       'AI_RETRIEVAL_MIN_SIMILARITY',
     );
+    // Anything but a number is unset: a blank setting reads back as "".
     const closeEnough =
-      minimum === undefined
+      typeof minimum !== 'number'
         ? Prisma.empty
         : Prisma.sql`AND 1 - (c."embedding" <=> ${target}::vector) >= ${minimum}::float8`;
 
