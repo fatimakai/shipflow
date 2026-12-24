@@ -125,6 +125,10 @@ SQL layer and through the chat endpoint, roles and limits, both deployment
 profiles, indexing, failures, the startup sweep, citation filtering, and the
 pages in a browser against a local stand-in server.
 
+Verified on a Neon branch of the public-demo database, run by the owner: the
+migration applies with the role that runs migrations, `vector` is 0.8.7 and the
+three tables exist.
+
 Not verified:
 
 - Any real embedding model: whether it accepts `dimensions`, returns one vector
@@ -133,8 +137,4 @@ Not verified:
   `gemini-embedding-2` on `/embeddings`, but its native API merges a list into
   one vector. `pnpm ai:smoke` checks this.
 - How well a real model retrieves, cites, or says "not found".
-- That `CREATE EXTENSION vector` is permitted for the Neon role that runs
-  migrations. Neon
-  [lists the extension](https://neon.com/docs/extensions/pg-extensions); test
-  on a branch first (see the deployment guide).
 - OpenAI's embedding models.
