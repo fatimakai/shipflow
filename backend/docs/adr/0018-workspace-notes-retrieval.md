@@ -129,12 +129,15 @@ Verified on a Neon branch of the public-demo database, run by the owner: the
 migration applies with the role that runs migrations, `vector` is 0.8.7 and the
 three tables exist.
 
+Verified with `gemini-embedding-2` by one `pnpm ai:smoke` run by the owner: a
+batch returns one vector per text on the compatible endpoint, `dimensions` is
+accepted and 768 come back, no token usage is reported, and three related pairs
+scored above three unrelated ones.
+
 Not verified:
 
-- Any real embedding model: whether it accepts `dimensions`, returns one vector
-  per text in a batch, its limits and cost. Google's
-  [compatibility page](https://aistudio.google.com/docs/openai) shows
-  `gemini-embedding-2` on `/embeddings`, but its native API merges a list into
-  one vector. `pnpm ai:smoke` checks this.
-- How well a real model retrieves, cites, or says "not found".
+- Free-tier limits and cost of embedding requests, and whether the prefixes
+  improve results.
+- How well retrieval works on real notes, and whether a real chat model cites
+  correctly or says "not found".
 - OpenAI's embedding models.

@@ -540,10 +540,14 @@ from them with citations.
   answer's `delta` events. The answer cites `[n]`; markers that match no source
   are removed by the server.
 - For Gemini, with the compatible settings above, set
-  `AI_EMBEDDING_MODEL=gemini-embedding-2`. **This has not been run against the
-  real service.** Run `pnpm ai:smoke` with your own key first: when an embedding
-  model is set it also embeds three made-up questions and notes and prints how
-  similar the related and unrelated pairs are.
+  `AI_EMBEDDING_MODEL=gemini-embedding-2`. `pnpm ai:smoke` passed with it once,
+  on 2026-12-24 with the owner's key: one request per batch returned one vector
+  per text, `dimensions` was sent and 768 came back, no token usage was reported
+  (so it is estimated), and three related pairs scored 0.73 to 0.79 against 0.52
+  to 0.57 for three unrelated ones. That is a tiny sample; free-tier limits and
+  answers from notes with a real chat model are UNVERIFIED. When an embedding
+  model is set, the smoke test embeds three made-up questions and notes and
+  prints those similarities.
 - Saved notes and questions are sent to the provider. Free tiers may use them to
   improve their products, so put no real personal or confidential data in notes
   on a free key.
