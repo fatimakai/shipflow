@@ -1,7 +1,7 @@
 # Local PostgreSQL
 
-The ShipFlow development database runs as PostgreSQL 18.4 through Docker
-Compose. Docker Desktop or another Compose-compatible Docker engine must be
+The ShipFlow development database runs as PostgreSQL 18 with pgvector
+(`pgvector/pgvector:0.8.7-pg18-trixie`) through Docker Compose. Docker Desktop or another Compose-compatible Docker engine must be
 running before using these commands.
 
 ## Start and Inspect

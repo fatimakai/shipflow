@@ -1,4 +1,4 @@
-import type { AiChatEvent } from "./ai-types"
+import type { AiChatEvent, AiNoteSource } from "./ai-types"
 
 export interface SseMessage {
   data: string
@@ -68,6 +68,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
 }
 
+function isNoteSource(value: unknown): value is AiNoteSource {
+  return (
+    isRecord(value) &&
+    typeof value.index === "number" &&
+    typeof value.noteId === "string" &&
+    typeof value.title === "string"
+  )
+}
+
 /** Converts a raw SSE message into a typed chat event, or null if unknown. */
 export function toChatEvent(message: SseMessage): AiChatEvent | null {
   let payload: unknown
@@ -82,6 +91,10 @@ export function toChatEvent(message: SseMessage): AiChatEvent | null {
     case "conversation":
       return typeof payload.conversationId === "string"
         ? { type: "conversation", conversationId: payload.conversationId }
+        : null
+    case "sources":
+      return Array.isArray(payload.sources)
+        ? { type: "sources", sources: payload.sources.filter(isNoteSource) }
         : null
     case "delta":
       return typeof payload.text === "string"

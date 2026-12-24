@@ -10,6 +10,18 @@ import {
   type AiTokenUsage,
 } from './ai.types';
 import { CompatibleProvider } from './compatible.provider';
+import { createEmbeddingProvider } from './embedding.providers';
+import {
+  embeddingTemplates,
+  formatDocument,
+  formatQuery,
+  type EmbeddingTemplates,
+} from './embedding-text';
+import {
+  EMBEDDING_DIMENSIONS,
+  type EmbeddingProvider,
+} from './embedding.types';
+import { OpenAiEmbeddingProvider } from './openai-embedding.provider';
 
 const REPLY_PREVIEW_CHARS = 80;
 /** Used when the caller does not pass one; matches AI_REQUEST_TIMEOUT_MS. */
@@ -191,6 +203,111 @@ export async function runAiSmoke(
   return { ok: checks.every((check) => check.ok), lines };
 }
 
+/** Invented sentences; no workspace data is sent. */
+const SIMILARITY_SAMPLES = [
+  {
+    question: 'When do we release new versions?',
+    title: 'Release schedule',
+    text: 'We deploy to production every Tuesday after the review meeting.',
+  },
+  {
+    question: 'How many holiday days do I get?',
+    title: 'Leave policy',
+    text: 'Staff receive twenty-five days of paid annual leave each year.',
+  },
+  {
+    question: 'What should I do if a password leaks?',
+    title: 'Security incidents',
+    text: 'Rotate the exposed credential at once and tell the on-call engineer.',
+  },
+];
+
+/** Cosine similarity of two unit vectors. */
+function similarity(left: number[], right: number[]): number {
+  return left.reduce((total, value, index) => total + value * right[index], 0);
+}
+
+export interface EmbeddingSmoke {
+  provider: EmbeddingProvider;
+  model: string;
+  templates: EmbeddingTemplates;
+}
+
+/**
+ * Embeds three questions and three notes, then prints how similar each question
+ * is to its own note (related) and to the next one (unrelated). It passes only
+ * if every related pair scores above every unrelated pair.
+ */
+export async function runEmbeddingSmoke(
+  { provider, model, templates }: EmbeddingSmoke,
+  timeoutMs: number = DEFAULT_SMOKE_TIMEOUT_MS,
+): Promise<SmokeReport> {
+  const startedAt = Date.now();
+  let queries: number[][];
+  let documents: number[][];
+  let requests = 0;
+  let inputTokens: number | null = null;
+  const embed = (texts: string[]) =>
+    provider.embed({
+      model,
+      texts,
+      signal: AbortSignal.timeout(timeoutMs),
+      onCall: (call) => {
+        requests += 1;
+        if (call.inputTokens !== null) {
+          inputTokens = (inputTokens ?? 0) + call.inputTokens;
+        }
+      },
+    });
+  try {
+    queries = await embed(
+      SIMILARITY_SAMPLES.map((s) => formatQuery(templates, s.question)),
+    );
+    documents = await embed(
+      SIMILARITY_SAMPLES.map((s) => formatDocument(templates, s.title, s.text)),
+    );
+  } catch (error) {
+    const { status, detail } = describeFailure(error);
+    return {
+      ok: false,
+      lines: [
+        'FAIL  embeddings',
+        `      status: ${status}   model: ${model}`,
+        `      ${detail}`,
+      ],
+    };
+  }
+
+  const count = SIMILARITY_SAMPLES.length;
+  const related = queries.map((query, i) => similarity(query, documents[i]));
+  const unrelated = queries.map((query, i) =>
+    similarity(query, documents[(i + 1) % count]),
+  );
+  const ok = Math.min(...related) > Math.max(...unrelated);
+  const pair = (label: string, value: number, q: number, d: number) =>
+    `      ${label.padEnd(9)} ${value.toFixed(3)}  "${SIMILARITY_SAMPLES[q].question}" / ${SIMILARITY_SAMPLES[d].title}`;
+
+  const lines = [
+    `${ok ? 'PASS' : 'FAIL'}  embeddings`,
+    `      status: 2xx   model: ${model}   requests: ${requests}   tokens: ${inputTokens ?? 'not reported'}   time: ${((Date.now() - startedAt) / 1000).toFixed(1)}s`,
+    `      stored dimensions: ${EMBEDDING_DIMENSIONS}`,
+    ...related.map((value, i) => pair('related', value, i, i)),
+    ...unrelated.map((value, i) =>
+      pair('unrelated', value, i, (i + 1) % count),
+    ),
+    ok
+      ? '      every related pair scores above every unrelated pair'
+      : '      related pairs do not all score above unrelated pairs',
+  ];
+  if (provider instanceof OpenAiEmbeddingProvider) {
+    const found = provider.capabilities;
+    lines.push(
+      `INFO  batching: ${found.batching}; dimensions option: ${found.dimensionsOption}; server returned ${found.returnedDimensions} dimensions`,
+    );
+  }
+  return { ok, lines };
+}
+
 /**
  * Builds the configured provider from environment values, validating them with
  * the application's own rules. Only AI settings are read, so unrelated
@@ -199,7 +316,13 @@ export async function runAiSmoke(
 export function createProviderFromEnvironment(
   env: Record<string, string | undefined>,
 ):
-  | { provider: AiProvider; model: string; timeoutMs: number }
+  | {
+      provider: AiProvider;
+      model: string;
+      timeoutMs: number;
+      /** Null when no embedding model is configured. */
+      embeddings: EmbeddingSmoke | null;
+    }
   | { error: string } {
   const aiValues = Object.fromEntries(
     Object.entries(env).filter(
@@ -236,10 +359,23 @@ export function createProviderFromEnvironment(
         `AI_PROVIDER=compatible the base URL) is missing for AI_PROVIDER=${values.AI_PROVIDER}`,
     };
   }
+  const embedder = createEmbeddingProvider(config);
+  const embeddingModel = values.AI_EMBEDDING_MODEL;
   return {
     provider,
     model: values.AI_MODEL,
     timeoutMs: values.AI_REQUEST_TIMEOUT_MS,
+    embeddings:
+      embedder && embeddingModel
+        ? {
+            provider: embedder,
+            model: embeddingModel,
+            templates: embeddingTemplates(embeddingModel, {
+              query: values.AI_EMBEDDING_QUERY_TEMPLATE,
+              document: values.AI_EMBEDDING_DOCUMENT_TEMPLATE,
+            }),
+          }
+        : null,
   };
 }
 
@@ -248,6 +384,7 @@ export async function aiSmokeMain(
   env: Record<string, string | undefined>,
   print: (line: string) => void,
   run: typeof runAiSmoke = runAiSmoke,
+  runEmbeddings: typeof runEmbeddingSmoke = runEmbeddingSmoke,
 ): Promise<number> {
   const created = createProviderFromEnvironment(env);
   if ('error' in created) {
@@ -260,6 +397,17 @@ export async function aiSmokeMain(
   );
   const report = await run(created.provider, created.model, created.timeoutMs);
   report.lines.forEach(print);
-  print(report.ok ? 'Smoke test passed.' : 'Smoke test FAILED.');
-  return report.ok ? 0 : 1;
+  let ok = report.ok;
+  if (created.embeddings) {
+    const embeddings = await runEmbeddings(
+      created.embeddings,
+      created.timeoutMs,
+    );
+    embeddings.lines.forEach(print);
+    ok = ok && embeddings.ok;
+  } else {
+    print('INFO  embeddings check skipped: AI_EMBEDDING_MODEL is not set');
+  }
+  print(ok ? 'Smoke test passed.' : 'Smoke test FAILED.');
+  return ok ? 0 : 1;
 }

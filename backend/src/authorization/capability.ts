@@ -19,4 +19,7 @@ export enum Capability {
   FILE_UPLOAD = 'file:upload',
   FILE_DELETE = 'file:delete',
   AI_USE = 'ai:use',
+  NOTE_READ = 'note:read',
+  NOTE_WRITE = 'note:write',
+  NOTE_MANAGE = 'note:manage',
 }

@@ -32,7 +32,8 @@ The API starts at `http://localhost:3000` with the default environment values.
 
 ## Local Database
 
-Start the PostgreSQL 18.4 development service after Docker Desktop is running:
+Start the PostgreSQL 18 (with pgvector) development service after Docker Desktop
+is running:
 
 ```bash
 docker compose up -d --wait postgres
@@ -45,86 +46,94 @@ backup, and restore workflows.
 
 ## Environment
 
-| Variable                            | Default                   | Description                                                          |
-| ----------------------------------- | ------------------------- | -------------------------------------------------------------------- |
-| `NODE_ENV`                          | `development`             | Runtime environment: `development`, `test`, or `production`          |
-| `DEPLOYMENT_PROFILE`                | `standard`                | `standard` or the constrained `public-demo` policy                   |
-| `PORT`                              | `3000`                    | HTTP port used by the API                                            |
-| `APP_NAME`                          | `ShipFlow API`            | Service name used in API documentation and health responses          |
-| `LOG_LEVEL`                         | `debug` locally           | Minimum structured log level; production defaults to `info`          |
-| `CORS_ORIGINS`                      | `http://localhost:5173`   | Comma-separated allowlist of browser origins                         |
-| `SWAGGER_ENABLED`                   | `true` outside production | Enables Swagger UI and the OpenAPI document                          |
-| `HTTP_BODY_LIMIT_BYTES`             | `1048576`                 | Maximum parsed JSON or form body size                                |
-| `HTTP_REQUEST_TIMEOUT_MS`           | `30000`                   | Request receive and handler-processing timeout                       |
-| `HTTP_HEADERS_TIMEOUT_MS`           | `15000`                   | Maximum time allowed to receive HTTP headers                         |
-| `HTTP_KEEP_ALIVE_TIMEOUT_MS`        | `5000`                    | Idle keep-alive socket timeout                                       |
-| `HTTP_TRUST_PROXY_HOPS`             | `0`                       | Exact number of reviewed reverse-proxy hops                          |
-| `HTTP_MAX_REQUESTS_PER_SOCKET`      | `1000`                    | Requests accepted before retiring a keep-alive socket                |
-| `RATE_LIMIT_TTL_MS`                 | `60000`                   | Default in-memory rate-limit window                                  |
-| `RATE_LIMIT_MAX`                    | `120`                     | Default requests allowed per window and client                       |
-| `POSTGRES_DB`                       | `shipflow`                | Local Compose database name                                          |
-| `POSTGRES_USER`                     | `shipflow`                | Local Compose database user                                          |
-| `POSTGRES_PASSWORD`                 | `shipflow_local_password` | Local-only Compose database password                                 |
-| `POSTGRES_PORT`                     | `5432`                    | Loopback port exposed by Compose                                     |
-| `DATABASE_URL`                      | Local ShipFlow URL        | PostgreSQL connection URL used by Prisma                             |
-| `DATABASE_POOL_MAX`                 | `10`                      | Maximum connections in the application pool                          |
-| `DATABASE_CONNECTION_TIMEOUT_MS`    | `5000`                    | PostgreSQL connection timeout in milliseconds                        |
-| `DATABASE_STATEMENT_TIMEOUT_MS`     | `15000`                   | PostgreSQL statement execution limit                                 |
-| `DATABASE_SLOW_QUERY_MS`            | `500`                     | Duration threshold for parameter-free slow-query warnings            |
-| `JWT_ACCESS_SECRET`                 | Local-only value          | HS256 secret; explicit 32+ character value required in production    |
-| `JWT_ACCESS_TTL_SECONDS`            | `900`                     | Access-token lifetime                                                |
-| `REFRESH_TOKEN_TTL_DAYS`            | `30`                      | Rotating refresh-session lifetime                                    |
-| `TWO_FACTOR_ISSUER`                 | `ShipFlow`                | Issuer shown by authenticator applications                           |
-| `TWO_FACTOR_ENCRYPTION_KEY`         | Development-only key      | Canonical base64 AES-256 key; explicit value required in production  |
-| `TWO_FACTOR_ENCRYPTION_KEY_VERSION` | `1`                       | Positive version stored with encrypted TOTP credentials              |
-| `AUTH_REFRESH_COOKIE_NAME`          | `shipflow_refresh`        | HttpOnly refresh cookie name                                         |
-| `AUTH_COOKIE_SECURE`                | `false` locally           | Requires HTTPS cookies and must be `true` in production              |
-| `FRONTEND_URL`                      | `http://localhost:5173`   | Frontend base URL for account links and OAuth redirects              |
-| `EMAIL_PROVIDER`                    | `log` (`capture` in test) | Standard production uses `resend`; public demo requires `log`        |
-| `EMAIL_FROM_NAME`                   | `ShipFlow`                | Friendly sender name                                                 |
-| `EMAIL_FROM_ADDRESS`                | Example no-reply address  | Verified sender address                                              |
-| `EMAIL_REPLY_TO`                    | Example support address   | Reply-to address                                                     |
-| `EMAIL_SUPPORT_ADDRESS`             | Example support address   | Support address rendered in templates                                |
-| `EMAIL_SMOKE_TEST_RECIPIENT`        | None                      | Explicit recipient for the controlled provider smoke test            |
-| `RESEND_API_KEY`                    | None                      | Required when the Resend adapter is selected                         |
-| `RESEND_WEBHOOK_SECRET`             | None                      | Required when the Resend adapter is selected                         |
-| `BILLING_PROVIDER`                  | `stub`                    | Billing adapter; production requires `stripe`                        |
-| `BILLING_TRIAL_DAYS`                | `14`                      | One-time organization trial length                                   |
-| `BILLING_GRACE_PERIOD_DAYS`         | `7`                       | Paid access retained after entering `past_due`                       |
-| `BILLING_CURRENCY`                  | `usd`                     | Application plan-catalog currency                                    |
-| `STRIPE_SECRET_KEY`                 | None                      | Required when the Stripe adapter is selected                         |
-| `STRIPE_WEBHOOK_SECRET`             | None                      | Signing secret for `POST /api/v1/webhooks/stripe`                    |
-| `STRIPE_PRO_PRODUCT_ID`             | Local placeholder         | Approved Pro product ID                                              |
-| `STRIPE_PRO_MONTHLY_PRICE_ID`       | Local placeholder         | Approved USD 29 monthly price ID                                     |
-| `STRIPE_PRO_ANNUAL_PRICE_ID`        | Local placeholder         | Approved USD 290 annual price ID                                     |
-| `STRIPE_AUTOMATIC_TAX_ENABLED`      | `false` locally           | Must be `true` in production                                         |
-| `FILE_STORAGE_PROVIDER`             | `local`                   | Standard production uses `s3`; public demo requires `local`          |
-| `FILE_LOCAL_ROOT`                   | `.data/files`             | Private non-public local object root                                 |
-| `FILE_MALWARE_SCAN_ENABLED`         | `false` locally           | Must be `true` for production S3 storage                             |
-| `CLAMAV_HOST`                       | None                      | Required ClamAV hostname when malware scanning is enabled            |
-| `CLAMAV_PORT`                       | `3310`                    | Private clamd TCP port                                               |
-| `CLAMAV_TIMEOUT_MS`                 | `30000`                   | Maximum time for one clamd stream scan                               |
-| `AWS_ACCESS_KEY_ID`                 | None                      | Bucket-scoped R2 access key                                          |
-| `AWS_SECRET_ACCESS_KEY`             | None                      | Bucket-scoped R2 secret key                                          |
-| `AWS_REGION`                        | None                      | Required AWS Region for the S3 adapter                               |
-| `S3_BUCKET`                         | None                      | Required private production bucket                                   |
-| `S3_ENDPOINT`                       | None                      | Optional S3-compatible endpoint for controlled environments          |
-| `S3_FORCE_PATH_STYLE`               | `false`                   | Enables path-style addressing for compatible test services           |
-| `AI_ENABLED`                        | `true`                    | `false` turns the AI routes off (`503`) whatever the keys say        |
-| `AI_PROVIDER`                       | `openai`                  | `openai` (Responses API) or `compatible` (chat completions)          |
-| `OPENAI_API_KEY`                    | None                      | Key for `AI_PROVIDER=openai`; keep it in the untracked `.env` only   |
-| `OPENAI_MODEL`                      | `gpt-5.4-mini`            | Model for `openai`; `AI_MODEL` overrides it                          |
-| `AI_BASE_URL`                       | None                      | Required for `compatible`: the server's OpenAI-style base URL        |
-| `AI_API_KEY`                        | None                      | Key for `compatible`; the routes answer `503` without it             |
-| `AI_MODEL`                          | `OPENAI_MODEL`            | Model name; required for `compatible`                                |
-| `AI_REQUEST_TIMEOUT_MS`             | `60000`                   | Deadline for one provider call, including a whole chat stream        |
-| `AI_MAX_OUTPUT_TOKENS`              | `1024`                    | Output cap per request (reasoning models may count thinking here)    |
-| `AI_MAX_INPUT_CHARS`                | `4000`                    | Longest chat message accepted                                        |
-| `AI_DAILY_TOKEN_LIMIT_PER_ORG`      | `100000`                  | Input plus output tokens per organization per UTC day                |
-| `AI_GLOBAL_DAILY_REQUEST_LIMIT`     | `1000`                    | AI calls per UTC day across all organizations (`429` when reached)   |
-| `DEMO_GUEST_ENABLED`                | `false`                   | Read-only guest sessions; only honoured in the `public-demo` profile |
-| `DEMO_GUEST_TOKEN_TTL_SECONDS`      | `1800`                    | Lifetime of a guest access token (60 to 3600; no refresh token)      |
-| `DEMO_GUEST_DAILY_SESSION_LIMIT`    | `300`                     | Guest sessions per UTC day; in memory, resets on service restart     |
+| Variable                                 | Default                   | Description                                                          |
+| ---------------------------------------- | ------------------------- | -------------------------------------------------------------------- |
+| `NODE_ENV`                               | `development`             | Runtime environment: `development`, `test`, or `production`          |
+| `DEPLOYMENT_PROFILE`                     | `standard`                | `standard` or the constrained `public-demo` policy                   |
+| `PORT`                                   | `3000`                    | HTTP port used by the API                                            |
+| `APP_NAME`                               | `ShipFlow API`            | Service name used in API documentation and health responses          |
+| `LOG_LEVEL`                              | `debug` locally           | Minimum structured log level; production defaults to `info`          |
+| `CORS_ORIGINS`                           | `http://localhost:5173`   | Comma-separated allowlist of browser origins                         |
+| `SWAGGER_ENABLED`                        | `true` outside production | Enables Swagger UI and the OpenAPI document                          |
+| `HTTP_BODY_LIMIT_BYTES`                  | `1048576`                 | Maximum parsed JSON or form body size                                |
+| `HTTP_REQUEST_TIMEOUT_MS`                | `30000`                   | Request receive and handler-processing timeout                       |
+| `HTTP_HEADERS_TIMEOUT_MS`                | `15000`                   | Maximum time allowed to receive HTTP headers                         |
+| `HTTP_KEEP_ALIVE_TIMEOUT_MS`             | `5000`                    | Idle keep-alive socket timeout                                       |
+| `HTTP_TRUST_PROXY_HOPS`                  | `0`                       | Exact number of reviewed reverse-proxy hops                          |
+| `HTTP_MAX_REQUESTS_PER_SOCKET`           | `1000`                    | Requests accepted before retiring a keep-alive socket                |
+| `RATE_LIMIT_TTL_MS`                      | `60000`                   | Default in-memory rate-limit window                                  |
+| `RATE_LIMIT_MAX`                         | `120`                     | Default requests allowed per window and client                       |
+| `POSTGRES_DB`                            | `shipflow`                | Local Compose database name                                          |
+| `POSTGRES_USER`                          | `shipflow`                | Local Compose database user                                          |
+| `POSTGRES_PASSWORD`                      | `shipflow_local_password` | Local-only Compose database password                                 |
+| `POSTGRES_PORT`                          | `5432`                    | Loopback port exposed by Compose                                     |
+| `DATABASE_URL`                           | Local ShipFlow URL        | PostgreSQL connection URL used by Prisma                             |
+| `DATABASE_POOL_MAX`                      | `10`                      | Maximum connections in the application pool                          |
+| `DATABASE_CONNECTION_TIMEOUT_MS`         | `5000`                    | PostgreSQL connection timeout in milliseconds                        |
+| `DATABASE_STATEMENT_TIMEOUT_MS`          | `15000`                   | PostgreSQL statement execution limit                                 |
+| `DATABASE_SLOW_QUERY_MS`                 | `500`                     | Duration threshold for parameter-free slow-query warnings            |
+| `JWT_ACCESS_SECRET`                      | Local-only value          | HS256 secret; explicit 32+ character value required in production    |
+| `JWT_ACCESS_TTL_SECONDS`                 | `900`                     | Access-token lifetime                                                |
+| `REFRESH_TOKEN_TTL_DAYS`                 | `30`                      | Rotating refresh-session lifetime                                    |
+| `TWO_FACTOR_ISSUER`                      | `ShipFlow`                | Issuer shown by authenticator applications                           |
+| `TWO_FACTOR_ENCRYPTION_KEY`              | Development-only key      | Canonical base64 AES-256 key; explicit value required in production  |
+| `TWO_FACTOR_ENCRYPTION_KEY_VERSION`      | `1`                       | Positive version stored with encrypted TOTP credentials              |
+| `AUTH_REFRESH_COOKIE_NAME`               | `shipflow_refresh`        | HttpOnly refresh cookie name                                         |
+| `AUTH_COOKIE_SECURE`                     | `false` locally           | Requires HTTPS cookies and must be `true` in production              |
+| `FRONTEND_URL`                           | `http://localhost:5173`   | Frontend base URL for account links and OAuth redirects              |
+| `EMAIL_PROVIDER`                         | `log` (`capture` in test) | Standard production uses `resend`; public demo requires `log`        |
+| `EMAIL_FROM_NAME`                        | `ShipFlow`                | Friendly sender name                                                 |
+| `EMAIL_FROM_ADDRESS`                     | Example no-reply address  | Verified sender address                                              |
+| `EMAIL_REPLY_TO`                         | Example support address   | Reply-to address                                                     |
+| `EMAIL_SUPPORT_ADDRESS`                  | Example support address   | Support address rendered in templates                                |
+| `EMAIL_SMOKE_TEST_RECIPIENT`             | None                      | Explicit recipient for the controlled provider smoke test            |
+| `RESEND_API_KEY`                         | None                      | Required when the Resend adapter is selected                         |
+| `RESEND_WEBHOOK_SECRET`                  | None                      | Required when the Resend adapter is selected                         |
+| `BILLING_PROVIDER`                       | `stub`                    | Billing adapter; production requires `stripe`                        |
+| `BILLING_TRIAL_DAYS`                     | `14`                      | One-time organization trial length                                   |
+| `BILLING_GRACE_PERIOD_DAYS`              | `7`                       | Paid access retained after entering `past_due`                       |
+| `BILLING_CURRENCY`                       | `usd`                     | Application plan-catalog currency                                    |
+| `STRIPE_SECRET_KEY`                      | None                      | Required when the Stripe adapter is selected                         |
+| `STRIPE_WEBHOOK_SECRET`                  | None                      | Signing secret for `POST /api/v1/webhooks/stripe`                    |
+| `STRIPE_PRO_PRODUCT_ID`                  | Local placeholder         | Approved Pro product ID                                              |
+| `STRIPE_PRO_MONTHLY_PRICE_ID`            | Local placeholder         | Approved USD 29 monthly price ID                                     |
+| `STRIPE_PRO_ANNUAL_PRICE_ID`             | Local placeholder         | Approved USD 290 annual price ID                                     |
+| `STRIPE_AUTOMATIC_TAX_ENABLED`           | `false` locally           | Must be `true` in production                                         |
+| `FILE_STORAGE_PROVIDER`                  | `local`                   | Standard production uses `s3`; public demo requires `local`          |
+| `FILE_LOCAL_ROOT`                        | `.data/files`             | Private non-public local object root                                 |
+| `FILE_MALWARE_SCAN_ENABLED`              | `false` locally           | Must be `true` for production S3 storage                             |
+| `CLAMAV_HOST`                            | None                      | Required ClamAV hostname when malware scanning is enabled            |
+| `CLAMAV_PORT`                            | `3310`                    | Private clamd TCP port                                               |
+| `CLAMAV_TIMEOUT_MS`                      | `30000`                   | Maximum time for one clamd stream scan                               |
+| `AWS_ACCESS_KEY_ID`                      | None                      | Bucket-scoped R2 access key                                          |
+| `AWS_SECRET_ACCESS_KEY`                  | None                      | Bucket-scoped R2 secret key                                          |
+| `AWS_REGION`                             | None                      | Required AWS Region for the S3 adapter                               |
+| `S3_BUCKET`                              | None                      | Required private production bucket                                   |
+| `S3_ENDPOINT`                            | None                      | Optional S3-compatible endpoint for controlled environments          |
+| `S3_FORCE_PATH_STYLE`                    | `false`                   | Enables path-style addressing for compatible test services           |
+| `AI_ENABLED`                             | `true`, demo `false`      | `false` turns the AI routes off (`503`) whatever the keys say        |
+| `AI_PROVIDER`                            | `openai`                  | `openai` (Responses API) or `compatible` (chat completions)          |
+| `OPENAI_API_KEY`                         | None                      | Key for `AI_PROVIDER=openai`; keep it in the untracked `.env` only   |
+| `OPENAI_MODEL`                           | `gpt-5.4-mini`            | Model for `openai`; `AI_MODEL` overrides it                          |
+| `AI_BASE_URL`                            | None                      | Required for `compatible`: the server's OpenAI-style base URL        |
+| `AI_API_KEY`                             | None                      | Key for `compatible`; the routes answer `503` without it             |
+| `AI_MODEL`                               | `OPENAI_MODEL`            | Model name; required for `compatible`                                |
+| `AI_REQUEST_TIMEOUT_MS`                  | `60000`                   | Deadline for one provider call, including a whole chat stream        |
+| `AI_MAX_OUTPUT_TOKENS`                   | `1024`                    | Output cap per request (reasoning models may count thinking here)    |
+| `AI_MAX_INPUT_CHARS`                     | `4000`                    | Longest chat message accepted                                        |
+| `AI_DAILY_TOKEN_LIMIT_PER_ORG`           | `100000`                  | Input plus output tokens per organization per UTC day                |
+| `AI_GLOBAL_DAILY_REQUEST_LIMIT`          | `1000`                    | AI calls per UTC day across all organizations (`429` when reached)   |
+| `AI_EMBEDDING_MODEL`                     | None                      | Turns on note search; uses the key and base URL of `AI_PROVIDER`     |
+| `AI_EMBEDDING_DIMENSIONS`                | `768`                     | The only accepted value; fixed by the database column                |
+| `AI_EMBEDDING_QUERY_TEMPLATE`            | Per model                 | Text sent for a question; must contain `{text}`                      |
+| `AI_EMBEDDING_DOCUMENT_TEMPLATE`         | Per model                 | Text sent for a note piece; `{title}` and `{text}`                   |
+| `AI_EMBEDDING_DAILY_TOKEN_LIMIT_PER_ORG` | `30000`                   | Daily indexing tokens per organization, apart from the chat budget   |
+| `AI_RETRIEVAL_MIN_SIMILARITY`            | None                      | Optional floor (-1 to 1) for passages given to the assistant         |
+| `NOTES_MAX_PER_ORG`                      | `200`                     | Notes per organization                                               |
+| `NOTES_MAX_TOTAL_BODY_CHARS_PER_ORG`     | `1000000`                 | Characters in all of an organization's notes together                |
+| `DEMO_GUEST_ENABLED`                     | `false`                   | Read-only guest sessions; only honoured in the `public-demo` profile |
+| `DEMO_GUEST_TOKEN_TTL_SECONDS`           | `1800`                    | Lifetime of a guest access token (60 to 3600; no refresh token)      |
+| `DEMO_GUEST_DAILY_SESSION_LIMIT`         | `300`                     | Guest sessions per UTC day; in memory, resets on service restart     |
 
 Application runtime values, including the Prisma connection settings, are
 loaded through `@nestjs/config` and validated with Joi. Invalid application
@@ -405,7 +414,8 @@ protected by the `ai:use` capability (Owner, Admin and Member; not Viewer):
   `done`, or `error` if the provider fails after the stream starts). It enforces an
   output-token cap and a request deadline, and aborts the provider call when the
   client disconnects. Conversations and messages are stored per user and
-  organization; the chat does not read workspace data.
+  organization; the chat reads no workspace data unless `useNotes` is set (see
+  [Workspace notes](#workspace-notes)).
 - `POST /activity-summary` sends only aggregated audit-log counts (event type,
   outcome, severity, count, last time) to the model with a strict JSON schema, and
   validates the reply again before returning it. Invalid output returns `502`.
@@ -508,6 +518,49 @@ billing accuracy.
 
 See [ADR 0016](docs/adr/0016-ai-assistant-phase-1.md).
 
+## Workspace notes
+
+Members keep short shared notes under
+`/api/v1/organizations/:organizationId/notes`, and the assistant can answer
+from them with citations.
+
+| Route                        | Capability                          |
+| ---------------------------- | ----------------------------------- |
+| `GET /notes`, `GET /:noteId` | `note:read` (every role)            |
+| `GET /notes/status`          | `note:read`                         |
+| `POST /notes`                | `note:write` (Member and above)     |
+| `PATCH`, `DELETE /:noteId`   | Own note, or `note:manage`          |
+| `POST /:noteId/reindex`      | Own note, or `note:manage`; limited |
+
+- Notes work without any AI settings. Search needs `AI_EMBEDDING_MODEL` and the
+  key of `AI_PROVIDER`; without them notes show as not indexed and the assistant
+  switch is absent. Notes written meanwhile are indexed at the next start.
+- `POST ai/chat` with `"useNotes": true` searches the organization's notes and
+  sends a `sources` event (`{ sources: [{ index, noteId, title }] }`) before the
+  answer's `delta` events. The answer cites `[n]`; markers that match no source
+  are removed by the server.
+- For Gemini, with the compatible settings above, set
+  `AI_EMBEDDING_MODEL=gemini-embedding-2`. `pnpm ai:smoke` passed with it once,
+  on 2026-12-24 with the owner's key: one request per batch returned one vector
+  per text, `dimensions` was sent and 768 came back, no token usage was reported
+  (so it is estimated), and three related pairs scored 0.73 to 0.79 against 0.52
+  to 0.57 for three unrelated ones. That is a tiny sample. The owner then tried the app locally with
+  `gemini-3.5-flash-lite` for chat: two short notes were indexed, a question
+  they answer was answered with a citation, and an unrelated one got "Not found
+  in your notes." Free-tier limits and behaviour on longer or more numerous
+  notes are UNVERIFIED. When an embedding model is set, the smoke test embeds
+  three made-up questions and notes and prints those similarities.
+- Saved notes and questions are sent to the provider. Free tiers may use them to
+  improve their products, so put no real personal or confidential data in notes
+  on a free key.
+- The database needs the `vector` extension. The migration creates it, and local
+  development and CI use the `pgvector/pgvector` image. After pulling this
+  change, run `docker compose up -d` and then `pnpm prisma:migrate:deploy`.
+- Automated tests use a fake embedder and a fake model only.
+
+Design, limits, what is deferred and what is unverified:
+[ADR 0018](docs/adr/0018-workspace-notes-retrieval.md).
+
 ## Authorization
 
 Organization authorization uses named capabilities from a central role matrix.
@@ -520,12 +573,12 @@ Organization responses include `currentUserCapabilities` for frontend
 navigation and control states. These values never replace backend enforcement.
 The approved baseline is:
 
-| Role   | Baseline access                                                                                         |
-| ------ | ------------------------------------------------------------------------------------------------------- |
-| Owner  | All capabilities; ownership must be transferred before leaving                                          |
-| Admin  | Organization updates, ordinary membership/invitation management, notifications, files, and AI assistant |
-| Member | Organization/member reads, own notifications, file read/upload/delete, and AI assistant                 |
-| Viewer | Organization/member reads, own notifications, and file read/download only                               |
+| Role   | Baseline access                                                                                      |
+| ------ | ---------------------------------------------------------------------------------------------------- |
+| Owner  | All capabilities; ownership must be transferred before leaving                                       |
+| Admin  | Organization updates, ordinary membership/invitation management, notifications, files, AI, all notes |
+| Member | Organization/member reads, own notifications, file read/upload/delete, AI assistant, own notes       |
+| Viewer | Organization/member reads, own notifications, file read/download, and note reading only              |
 
 Billing is Owner-only. Admins cannot manage other Admins, and only Owners can
 transfer ownership or delete an organization. The complete capability matrix,

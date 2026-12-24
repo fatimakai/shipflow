@@ -6,8 +6,16 @@ export interface AiTokenUsage {
   outputTokens: number
 }
 
+/** A note an answer may cite as [index]. */
+export interface AiNoteSource {
+  index: number
+  noteId: string
+  title: string
+}
+
 export type AiChatEvent =
   | { type: "conversation"; conversationId: string }
+  | { type: "sources"; sources: AiNoteSource[] }
   | { type: "delta"; text: string }
   | {
       type: "done"

@@ -75,6 +75,9 @@ export const ModelName = {
   AiConversation: 'AiConversation',
   AiMessage: 'AiMessage',
   AiUsage: 'AiUsage',
+  Note: 'Note',
+  NoteChunk: 'NoteChunk',
+  NoteIngestJob: 'NoteIngestJob',
   AuditLog: 'AuditLog'
 } as const
 
@@ -445,6 +448,7 @@ export const AiMessageScalarFieldEnum = {
   role: 'role',
   content: 'content',
   status: 'status',
+  usedNotes: 'usedNotes',
   createdAt: 'createdAt'
 } as const
 
@@ -464,6 +468,47 @@ export const AiUsageScalarFieldEnum = {
 } as const
 
 export type AiUsageScalarFieldEnum = (typeof AiUsageScalarFieldEnum)[keyof typeof AiUsageScalarFieldEnum]
+
+
+export const NoteScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  authorId: 'authorId',
+  title: 'title',
+  body: 'body',
+  contentHash: 'contentHash',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NoteScalarFieldEnum = (typeof NoteScalarFieldEnum)[keyof typeof NoteScalarFieldEnum]
+
+
+export const NoteChunkScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  noteId: 'noteId',
+  chunkIndex: 'chunkIndex',
+  content: 'content',
+  embeddingModel: 'embeddingModel',
+  contentHash: 'contentHash',
+  createdAt: 'createdAt'
+} as const
+
+export type NoteChunkScalarFieldEnum = (typeof NoteChunkScalarFieldEnum)[keyof typeof NoteChunkScalarFieldEnum]
+
+
+export const NoteIngestJobScalarFieldEnum = {
+  noteId: 'noteId',
+  organizationId: 'organizationId',
+  status: 'status',
+  attempts: 'attempts',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NoteIngestJobScalarFieldEnum = (typeof NoteIngestJobScalarFieldEnum)[keyof typeof NoteIngestJobScalarFieldEnum]
 
 
 export const AuditLogScalarFieldEnum = {

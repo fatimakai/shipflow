@@ -421,6 +421,9 @@ export const ModelName = {
   AiConversation: 'AiConversation',
   AiMessage: 'AiMessage',
   AiUsage: 'AiUsage',
+  Note: 'Note',
+  NoteChunk: 'NoteChunk',
+  NoteIngestJob: 'NoteIngestJob',
   AuditLog: 'AuditLog'
 } as const
 
@@ -437,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "oAuthAccount" | "session" | "emailVerificationToken" | "passwordResetToken" | "twoFactorCredential" | "twoFactorBackupCode" | "twoFactorChallenge" | "organization" | "membership" | "invitation" | "emailDelivery" | "emailWebhookEvent" | "plan" | "stripeCustomer" | "billingCheckoutSession" | "subscription" | "processedStripeEvent" | "notification" | "notificationPreference" | "storedFile" | "aiConversation" | "aiMessage" | "aiUsage" | "auditLog"
+    modelProps: "user" | "oAuthAccount" | "session" | "emailVerificationToken" | "passwordResetToken" | "twoFactorCredential" | "twoFactorBackupCode" | "twoFactorChallenge" | "organization" | "membership" | "invitation" | "emailDelivery" | "emailWebhookEvent" | "plan" | "stripeCustomer" | "billingCheckoutSession" | "subscription" | "processedStripeEvent" | "notification" | "notificationPreference" | "storedFile" | "aiConversation" | "aiMessage" | "aiUsage" | "note" | "noteChunk" | "noteIngestJob" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2217,6 +2220,212 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Note: {
+      payload: Prisma.$NotePayload<ExtArgs>
+      fields: Prisma.NoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotePayload>
+        }
+        findFirst: {
+          args: Prisma.NoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotePayload>
+        }
+        findMany: {
+          args: Prisma.NoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotePayload>[]
+        }
+        create: {
+          args: Prisma.NoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotePayload>
+        }
+        createMany: {
+          args: Prisma.NoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NoteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotePayload>[]
+        }
+        delete: {
+          args: Prisma.NoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotePayload>
+        }
+        update: {
+          args: Prisma.NoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotePayload>
+        }
+        deleteMany: {
+          args: Prisma.NoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NoteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotePayload>[]
+        }
+        upsert: {
+          args: Prisma.NoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotePayload>
+        }
+        aggregate: {
+          args: Prisma.NoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNote>
+        }
+        groupBy: {
+          args: Prisma.NoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteCountAggregateOutputType> | number
+        }
+      }
+    }
+    NoteChunk: {
+      payload: Prisma.$NoteChunkPayload<ExtArgs>
+      fields: Prisma.NoteChunkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NoteChunkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NoteChunkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>
+        }
+        findFirst: {
+          args: Prisma.NoteChunkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NoteChunkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>
+        }
+        findMany: {
+          args: Prisma.NoteChunkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>[]
+        }
+        delete: {
+          args: Prisma.NoteChunkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>
+        }
+        update: {
+          args: Prisma.NoteChunkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>
+        }
+        deleteMany: {
+          args: Prisma.NoteChunkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NoteChunkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NoteChunkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>[]
+        }
+        aggregate: {
+          args: Prisma.NoteChunkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNoteChunk>
+        }
+        groupBy: {
+          args: Prisma.NoteChunkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteChunkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NoteChunkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteChunkCountAggregateOutputType> | number
+        }
+      }
+    }
+    NoteIngestJob: {
+      payload: Prisma.$NoteIngestJobPayload<ExtArgs>
+      fields: Prisma.NoteIngestJobFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NoteIngestJobFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteIngestJobPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NoteIngestJobFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteIngestJobPayload>
+        }
+        findFirst: {
+          args: Prisma.NoteIngestJobFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteIngestJobPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NoteIngestJobFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteIngestJobPayload>
+        }
+        findMany: {
+          args: Prisma.NoteIngestJobFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteIngestJobPayload>[]
+        }
+        create: {
+          args: Prisma.NoteIngestJobCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteIngestJobPayload>
+        }
+        createMany: {
+          args: Prisma.NoteIngestJobCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NoteIngestJobCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteIngestJobPayload>[]
+        }
+        delete: {
+          args: Prisma.NoteIngestJobDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteIngestJobPayload>
+        }
+        update: {
+          args: Prisma.NoteIngestJobUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteIngestJobPayload>
+        }
+        deleteMany: {
+          args: Prisma.NoteIngestJobDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NoteIngestJobUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NoteIngestJobUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteIngestJobPayload>[]
+        }
+        upsert: {
+          args: Prisma.NoteIngestJobUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteIngestJobPayload>
+        }
+        aggregate: {
+          args: Prisma.NoteIngestJobAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNoteIngestJob>
+        }
+        groupBy: {
+          args: Prisma.NoteIngestJobGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteIngestJobGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NoteIngestJobCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteIngestJobCountAggregateOutputType> | number
+        }
+      }
+    }
     AuditLog: {
       payload: Prisma.$AuditLogPayload<ExtArgs>
       fields: Prisma.AuditLogFieldRefs
@@ -2681,6 +2890,7 @@ export const AiMessageScalarFieldEnum = {
   role: 'role',
   content: 'content',
   status: 'status',
+  usedNotes: 'usedNotes',
   createdAt: 'createdAt'
 } as const
 
@@ -2700,6 +2910,47 @@ export const AiUsageScalarFieldEnum = {
 } as const
 
 export type AiUsageScalarFieldEnum = (typeof AiUsageScalarFieldEnum)[keyof typeof AiUsageScalarFieldEnum]
+
+
+export const NoteScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  authorId: 'authorId',
+  title: 'title',
+  body: 'body',
+  contentHash: 'contentHash',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NoteScalarFieldEnum = (typeof NoteScalarFieldEnum)[keyof typeof NoteScalarFieldEnum]
+
+
+export const NoteChunkScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  noteId: 'noteId',
+  chunkIndex: 'chunkIndex',
+  content: 'content',
+  embeddingModel: 'embeddingModel',
+  contentHash: 'contentHash',
+  createdAt: 'createdAt'
+} as const
+
+export type NoteChunkScalarFieldEnum = (typeof NoteChunkScalarFieldEnum)[keyof typeof NoteChunkScalarFieldEnum]
+
+
+export const NoteIngestJobScalarFieldEnum = {
+  noteId: 'noteId',
+  organizationId: 'organizationId',
+  status: 'status',
+  attempts: 'attempts',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NoteIngestJobScalarFieldEnum = (typeof NoteIngestJobScalarFieldEnum)[keyof typeof NoteIngestJobScalarFieldEnum]
 
 
 export const AuditLogScalarFieldEnum = {
@@ -3114,6 +3365,20 @@ export type ListEnumAiUsageFeatureFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'NoteIngestStatus'
+ */
+export type EnumNoteIngestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoteIngestStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'NoteIngestStatus[]'
+ */
+export type ListEnumNoteIngestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoteIngestStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'AuditActorType'
  */
 export type EnumAuditActorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AuditActorType'>
@@ -3343,6 +3608,9 @@ export type GlobalOmitConfig = {
   aiConversation?: Prisma.AiConversationOmit
   aiMessage?: Prisma.AiMessageOmit
   aiUsage?: Prisma.AiUsageOmit
+  note?: Prisma.NoteOmit
+  noteChunk?: Prisma.NoteChunkOmit
+  noteIngestJob?: Prisma.NoteIngestJobOmit
   auditLog?: Prisma.AuditLogOmit
 }
 

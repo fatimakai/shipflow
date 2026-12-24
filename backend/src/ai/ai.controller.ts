@@ -91,6 +91,7 @@ export class AiController {
     summary: 'Stream an AI assistant answer as server-sent events',
     description:
       'Responds with text/event-stream. Events: `conversation` {conversationId}, ' +
+      '`sources` {sources: [{index, noteId, title}]} when `useNotes` is set, ' +
       '`delta` {text}, `done` {conversationId, usage, truncated} and, if the ' +
       'provider fails after the stream starts, `error` {statusCode, message}. ' +
       'Failures before the stream starts are ordinary JSON errors.',
@@ -114,10 +115,12 @@ export class AiController {
       user.id,
       dto,
       abort.signal,
+      context.role,
     );
     const sse = new SseWriter(response);
     sse.start();
     sse.send('conversation', { conversationId: opened.conversationId });
+    if (opened.sources) sse.send('sources', { sources: opened.sources });
 
     try {
       for await (const event of opened.events) {

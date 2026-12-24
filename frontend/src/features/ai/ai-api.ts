@@ -14,7 +14,7 @@ export const aiApi = {
 
   async *streamChat(
     organizationId: string,
-    body: { conversationId?: string; message: string },
+    body: { conversationId?: string; message: string; useNotes?: boolean },
     signal: AbortSignal
   ): AsyncGenerator<AiChatEvent> {
     const response = await apiPostStream(`${aiPath(organizationId)}/chat`, {

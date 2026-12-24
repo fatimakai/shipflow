@@ -22,6 +22,7 @@ import { ResendWebhookController } from '../email/resend-webhook.controller';
 import { FilesController } from '../files/files.controller';
 import { LocalFileContentController } from '../files/local-file-content.controller';
 import { HealthController } from '../health/health.controller';
+import { NotesController } from '../notes/notes.controller';
 import { NotificationsController } from '../notifications/notifications.controller';
 import { InvitationsController } from '../organizations/invitations.controller';
 import { OrganizationsController } from '../organizations/organizations.controller';
@@ -50,6 +51,7 @@ const CONTROLLERS: readonly Type<unknown>[] = [
   HealthController,
   InvitationsController,
   LocalFileContentController,
+  NotesController,
   NotificationsController,
   OAuthController,
   OrganizationBillingController,
@@ -248,10 +250,11 @@ describe('guest route matrix', () => {
     expect(mismatched.map((route) => route.route)).toEqual([]);
   });
 
-  it('denies every AI, file, billing-write and invitation route to guests', () => {
+  it('denies every AI, note, file, billing-write and invitation route', () => {
     const mustDeny = routes.filter(
       (route) =>
         route.route.includes('/ai/') ||
+        route.route.includes('/notes') ||
         route.route.includes('/files') ||
         route.route.includes('/invitations') ||
         route.route.endsWith('/checkout-session') ||

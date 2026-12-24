@@ -187,10 +187,22 @@ export type AiMessageStatus = (typeof AiMessageStatus)[keyof typeof AiMessageSta
 
 export const AiUsageFeature = {
   CHAT: 'CHAT',
-  ACTIVITY_SUMMARY: 'ACTIVITY_SUMMARY'
+  ACTIVITY_SUMMARY: 'ACTIVITY_SUMMARY',
+  EMBEDDING_INGEST: 'EMBEDDING_INGEST',
+  EMBEDDING_QUERY: 'EMBEDDING_QUERY'
 } as const
 
 export type AiUsageFeature = (typeof AiUsageFeature)[keyof typeof AiUsageFeature]
+
+
+export const NoteIngestStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED'
+} as const
+
+export type NoteIngestStatus = (typeof NoteIngestStatus)[keyof typeof NoteIngestStatus]
 
 
 export const AuditActorType = {

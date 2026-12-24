@@ -37,10 +37,31 @@ describe('AiUsageService', () => {
       expect.objectContaining({
         where: {
           organizationId: 'org-1',
+          feature: { not: AiUsageFeature.EMBEDDING_INGEST },
           createdAt: { gte: expect.any(Date) as Date },
         },
       }),
     );
+  });
+
+  it('gives note indexing its own allowance, under the same request cap', async () => {
+    const { service, prisma } = build({ inputTokens: 1000, outputTokens: 0 });
+
+    await expect(service.assertWithinIngestBudget('org-1')).rejects.toThrow(
+      'note indexing allowance',
+    );
+    expect(prisma.aiUsage.aggregate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          feature: AiUsageFeature.EMBEDDING_INGEST,
+        }) as unknown,
+      }),
+    );
+
+    const capped = build({ inputTokens: 0, outputTokens: 0 }, 1000);
+    await expect(
+      capped.service.assertWithinIngestBudget('org-1'),
+    ).rejects.toThrow('daily request limit');
   });
 
   it('treats an organization with no usage as under budget', async () => {

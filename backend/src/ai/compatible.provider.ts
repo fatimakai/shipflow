@@ -54,7 +54,7 @@ function providerCodeOf(
   return undefined;
 }
 
-function toProviderError(error: unknown): AiProviderError {
+export function toProviderError(error: unknown): AiProviderError {
   if (error instanceof AiProviderError) return error;
   if (error instanceof OpenAI.APIError) {
     return new AiProviderError(

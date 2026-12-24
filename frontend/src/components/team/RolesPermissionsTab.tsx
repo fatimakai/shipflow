@@ -43,6 +43,9 @@ const permissionRows: Array<{
   { capability: "file:upload", label: "Upload files" },
   { capability: "file:delete", label: "Delete files" },
   { capability: "ai:use", label: "Use the AI assistant" },
+  { capability: "note:read", label: "Read notes" },
+  { capability: "note:write", label: "Write own notes" },
+  { capability: "note:manage", label: "Manage all notes" },
 ]
 
 export function RolesPermissionsTab({
