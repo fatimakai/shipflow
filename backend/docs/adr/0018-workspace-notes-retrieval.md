@@ -134,10 +134,14 @@ batch returns one vector per text on the compatible endpoint, `dimensions` is
 accepted and 768 come back, no token usage is reported, and three related pairs
 scored above three unrelated ones.
 
+Tried in the app by the owner, locally, with `gemini-embedding-2` and
+`gemini-3.5-flash-lite`: two short notes were indexed, the question they answer
+was answered with a citation, and an unrelated one got "Not found in your
+notes."
+
 Not verified:
 
 - Free-tier limits and cost of embedding requests, and whether the prefixes
   improve results.
-- How well retrieval works on real notes, and whether a real chat model cites
-  correctly or says "not found".
+- Retrieval and citation quality beyond that two-note try.
 - OpenAI's embedding models.

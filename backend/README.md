@@ -544,10 +544,12 @@ from them with citations.
   on 2026-12-24 with the owner's key: one request per batch returned one vector
   per text, `dimensions` was sent and 768 came back, no token usage was reported
   (so it is estimated), and three related pairs scored 0.73 to 0.79 against 0.52
-  to 0.57 for three unrelated ones. That is a tiny sample; free-tier limits and
-  answers from notes with a real chat model are UNVERIFIED. When an embedding
-  model is set, the smoke test embeds three made-up questions and notes and
-  prints those similarities.
+  to 0.57 for three unrelated ones. That is a tiny sample. The owner then tried the app locally with
+  `gemini-3.5-flash-lite` for chat: two short notes were indexed, a question
+  they answer was answered with a citation, and an unrelated one got "Not found
+  in your notes." Free-tier limits and behaviour on longer or more numerous
+  notes are UNVERIFIED. When an embedding model is set, the smoke test embeds
+  three made-up questions and notes and prints those similarities.
 - Saved notes and questions are sent to the provider. Free tiers may use them to
   improve their products, so put no real personal or confidential data in notes
   on a free key.
