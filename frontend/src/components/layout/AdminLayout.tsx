@@ -1,6 +1,7 @@
 import { Suspense, useState } from "react"
 import { Outlet } from "react-router-dom"
 
+import { RouteErrorBoundary } from "@/components/errors/RouteErrorBoundary"
 import { EmailVerificationBanner } from "@/features/auth/components/EmailVerificationBanner"
 import { GuestBanner } from "@/features/auth/components/GuestBanner"
 import { OrganizationBootstrap } from "@/features/organizations/components/OrganizationBootstrap"
@@ -21,9 +22,11 @@ export function AdminLayout() {
           <GuestBanner />
           <EmailVerificationBanner />
           <main className="flex-1 overflow-y-auto p-4 lg:p-8">
-            <Suspense fallback={<PageLoading />}>
-              <Outlet />
-            </Suspense>
+            <RouteErrorBoundary>
+              <Suspense fallback={<PageLoading />}>
+                <Outlet />
+              </Suspense>
+            </RouteErrorBoundary>
           </main>
         </div>
       </div>
