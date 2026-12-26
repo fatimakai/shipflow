@@ -2,6 +2,8 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { configureApiAuth } from "./api/api-client"
 import { AppProviders } from "./app/AppProviders"
+import { ErrorBoundary } from "./components/errors/ErrorBoundary"
+import { ErrorScreen } from "./components/errors/ErrorScreen"
 import {
   clearSessionState,
   refreshForApiClient,
@@ -18,8 +20,10 @@ configureApiAuth({
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AppProviders>
-      <App />
-    </AppProviders>
+    <ErrorBoundary fallback={<ErrorScreen fullPage />}>
+      <AppProviders>
+        <App />
+      </AppProviders>
+    </ErrorBoundary>
   </StrictMode>
 )
